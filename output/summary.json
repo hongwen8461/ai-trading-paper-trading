@@ -1,0 +1,175 @@
+{
+  "stats": {
+    "mode": "demo (synthetic market, not real data)",
+    "seed": 42,
+    "ticks": 240,
+    "initial_capital": 1000.0,
+    "final_equity": 1140.72,
+    "total_pnl": 140.72,
+    "total_return_pct": 14.07,
+    "scanned": 1081,
+    "passed_rug_check": 200,
+    "blocked": 881,
+    "closed_trades": 15,
+    "win_rate_pct": 46.7,
+    "avg_trade_pnl": 9.38,
+    "best_trade": 61.66,
+    "worst_trade": -16.0,
+    "max_drawdown_pct": -4.34,
+    "halted": false,
+    "generated_at": "2026-12-21T05:46:00.140571+00:00"
+  },
+  "config": {
+    "initial_capital": 1000.0,
+    "max_position_pct": 0.08,
+    "max_concurrent": 3,
+    "max_session_loss_pct": 0.05,
+    "stop_loss_pct": -0.18,
+    "take_profit_1_pct": 0.35,
+    "take_profit_2_pct": 0.8,
+    "trailing_stop_pct": 0.22,
+    "time_stop_ticks": 90,
+    "fee_pct": 0.0025,
+    "min_liquidity_usd": 30000,
+    "max_top10_holder_pct": 0.45,
+    "min_lp_locked_pct": 0.5,
+    "min_scout_score": 55.0
+  },
+  "closed_trades": [
+    {
+      "symbol": "BONKO",
+      "entry_tick": 1,
+      "exit_tick": 7,
+      "entry_price": 0.010911849185298191,
+      "exit_price": 0.008786721808829985,
+      "realized_pnl": -13.67,
+      "reason": "STOP_LOSS"
+    },
+    {
+      "symbol": "ORBIT",
+      "entry_tick": 3,
+      "exit_tick": 26,
+      "entry_price": 0.015240459174175366,
+      "exit_price": 0.01146755003277506,
+      "realized_pnl": -16.0,
+      "reason": "STOP_LOSS"
+    },
+    {
+      "symbol": "DROOPZ",
+      "entry_tick": 26,
+      "exit_tick": 32,
+      "entry_price": 0.00790340735055924,
+      "exit_price": 0.006324421089269386,
+      "realized_pnl": -8.97,
+      "reason": "STOP_LOSS"
+    },
+    {
+      "symbol": "TURBO",
+      "entry_tick": 5,
+      "exit_tick": 33,
+      "entry_price": 0.028571067557223703,
+      "exit_price": 0.042279375604091424,
+      "realized_pnl": 36.62,
+      "reason": "TRAILING_STOP"
+    },
+    {
+      "symbol": "SNIXEL",
+      "entry_tick": 7,
+      "exit_tick": 97,
+      "entry_price": 0.01860090987518349,
+      "exit_price": 0.028289681736289034,
+      "realized_pnl": 30.47,
+      "reason": "TIME_STOP"
+    },
+    {
+      "symbol": "DOGGO",
+      "entry_tick": 36,
+      "exit_tick": 98,
+      "entry_price": 0.04763075936684436,
+      "exit_price": 0.05942392510014174,
+      "realized_pnl": 7.7,
+      "reason": "TRAILING_STOP"
+    },
+    {
+      "symbol": "MOCHI",
+      "entry_tick": 34,
+      "exit_tick": 124,
+      "entry_price": 0.031550143878375514,
+      "exit_price": 0.07026590655065403,
+      "realized_pnl": 31.94,
+      "reason": "TIME_STOP"
+    },
+    {
+      "symbol": "DROOPZ",
+      "entry_tick": 126,
+      "exit_tick": 160,
+      "entry_price": 0.001611248423814603,
+      "exit_price": 0.0012693758832578266,
+      "realized_pnl": -11.34,
+      "reason": "STOP_LOSS"
+    },
+    {
+      "symbol": "BONKO",
+      "entry_tick": 97,
+      "exit_tick": 187,
+      "entry_price": 0.011720176523239308,
+      "exit_price": 0.022316021801522996,
+      "realized_pnl": 52.19,
+      "reason": "TIME_STOP"
+    },
+    {
+      "symbol": "ORBIT",
+      "entry_tick": 100,
+      "exit_tick": 190,
+      "entry_price": 0.011233760302203348,
+      "exit_price": 0.02900799567153293,
+      "realized_pnl": 61.66,
+      "reason": "TIME_STOP"
+    },
+    {
+      "symbol": "MOCHI",
+      "entry_tick": 160,
+      "exit_tick": 193,
+      "entry_price": 0.06533510511371292,
+      "exit_price": 0.052245861142396675,
+      "realized_pnl": -10.75,
+      "reason": "STOP_LOSS"
+    },
+    {
+      "symbol": "VEXOO",
+      "entry_tick": 192,
+      "exit_tick": 228,
+      "entry_price": 0.014207044678247013,
+      "exit_price": 0.011636274403522032,
+      "realized_pnl": -14.66,
+      "reason": "STOP_LOSS"
+    },
+    {
+      "symbol": "TURBO",
+      "entry_tick": 187,
+      "exit_tick": 240,
+      "entry_price": 0.06618265404687734,
+      "exit_price": 0.06068668381761261,
+      "realized_pnl": -7.59,
+      "reason": "END_OF_RUN"
+    },
+    {
+      "symbol": "NOODL",
+      "entry_tick": 197,
+      "exit_tick": 240,
+      "entry_price": 0.0008630512457221406,
+      "exit_price": 0.0010087461263532849,
+      "realized_pnl": 13.79,
+      "reason": "END_OF_RUN"
+    },
+    {
+      "symbol": "SNIXEL",
+      "entry_tick": 228,
+      "exit_tick": 240,
+      "entry_price": 0.00967247285718136,
+      "exit_price": 0.00850786750697298,
+      "realized_pnl": -10.65,
+      "reason": "END_OF_RUN"
+    }
+  ]
+}

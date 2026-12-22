@@ -1,0 +1,118 @@
+{
+  "accounts": {
+    "original": {
+      "cash": 1000.0,
+      "initial_capital": 1000.0,
+      "positions": {},
+      "closed_trades": [],
+      "equity_history": [
+        [
+          "2026-12-22T05:36:20.640250+00:00",
+          1000.0
+        ],
+        [
+          "2026-12-22T15:40:03.673000+00:00",
+          1000.0
+        ]
+      ],
+      "cooldown_until": {},
+      "day": "2026-12-22",
+      "day_start_equity": 1000.0,
+      "stats": {
+        "label": "鏈上代幣模擬盤（原版）",
+        "whale_cap": 20.0,
+        "equity": 1000.0,
+        "cash": 1000.0,
+        "total_pnl": 0.0,
+        "total_pnl_pct": 0.0,
+        "open_positions": 0,
+        "closed_trades": 0,
+        "win_rate_pct": null
+      }
+    },
+    "control": {
+      "cash": 1000.0,
+      "initial_capital": 1000.0,
+      "positions": {},
+      "closed_trades": [],
+      "equity_history": [
+        [
+          "2026-12-22T05:36:20.640250+00:00",
+          1000.0
+        ],
+        [
+          "2026-12-22T15:40:03.673000+00:00",
+          1000.0
+        ]
+      ],
+      "cooldown_until": {},
+      "day": "2026-12-22",
+      "day_start_equity": 1000.0,
+      "stats": {
+        "label": "鏈上代幣模擬盤（對照版）",
+        "whale_cap": 10.0,
+        "equity": 1000.0,
+        "cash": 1000.0,
+        "total_pnl": 0.0,
+        "total_pnl_pct": 0.0,
+        "open_positions": 0,
+        "closed_trades": 0,
+        "win_rate_pct": null
+      }
+    }
+  },
+  "decisions": [
+    {
+      "chain": "SOL",
+      "symbol": "Pilly",
+      "mint": "5b5prUum7FHfEhbsAkv2Y5SLxNu8xsg9p6PNhJ2kpump",
+      "price": 0.000647,
+      "liquidity_usd": 82433,
+      "scout": 17.9,
+      "whale_uncapped": -0.5,
+      "whale_capped10": -0.5,
+      "total_uncapped": 17.4,
+      "total_capped10": 17.4,
+      "pair_url": "https://dexscreener.com/solana/vyvcaus1vbxvnjvsrlgvz6uh2rs2iqjttztlqwkgz9d",
+      "decision": "PASS",
+      "reason": "Scout < 30，不浪費安全檢查額度"
+    },
+    {
+      "chain": "ETH",
+      "symbol": "ETHC",
+      "mint": "0xbf86a14961cb41bd1b98a00b860dda7902cd85fe",
+      "price": 0.002345,
+      "liquidity_usd": 116357,
+      "scout": 15.2,
+      "whale_uncapped": 1.9,
+      "whale_capped10": 1.9,
+      "total_uncapped": 17.1,
+      "total_capped10": 17.1,
+      "pair_url": "https://dexscreener.com/ethereum/0x9775350a4f850979b728145a5e21290a63d53b938dd58c5dc2589ecb4813406b",
+      "decision": "PASS",
+      "reason": "Scout < 30，不浪費安全檢查額度"
+    }
+  ],
+  "safety_cache": {},
+  "updated_at": "2026-12-22T15:40:03.673000+00:00",
+  "cycle": 2,
+  "last_cycle": {
+    "mode": "manual",
+    "watchlist": [
+      {
+        "chain": "SOL",
+        "mint": "5b5prUum7FHfEhbsAkv2Y5SLxNu8xsg9p6PNhJ2kpump",
+        "symbol": ""
+      },
+      {
+        "chain": "ETH",
+        "mint": "0xbf86a14961cb41bd1b98a00b860dda7902cd85fe",
+        "symbol": ""
+      }
+    ],
+    "discovered": 2,
+    "candidates": 2,
+    "safety_checks": 0,
+    "errors": []
+  }
+}
