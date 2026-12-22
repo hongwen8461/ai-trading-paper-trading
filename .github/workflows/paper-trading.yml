@@ -1,0 +1,51 @@
+name: Paper Trading (every 5 minutes)
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "選幣模式：auto=AI自選 / manual=只跑指定幣（留空用 data/settings.json）"
+        required: false
+        default: ""
+      tokens:
+        description: "manual 時指定幣，格式 COIN:BTC,COIN:LTC,SOL:mint,ETH:0x...（逗號分隔）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper-trading
+  cancel-in-progress: false
+
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run one paper-trading cycle (original vs control)
+        env:
+          MODE_INPUT: ${{ inputs.mode }}
+          TOKENS_INPUT: ${{ inputs.tokens }}
+        run: |
+          args=""
+          if [ -n "$MODE_INPUT" ]; then args="$args --mode $MODE_INPUT"; fi
+          if [ -n "$TOKENS_INPUT" ]; then args="$args --tokens $TOKENS_INPUT"; fi
+          python3 engine.py $args
+      - name: Commit updated state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/state.json
+          if git diff --cached --quiet; then
+            echo "No state change."
+          else
+            git commit -m "paper-trading cycle $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
