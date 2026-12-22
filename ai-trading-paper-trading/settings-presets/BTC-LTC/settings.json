@@ -1,0 +1,7 @@
+{
+  "mode": "manual",
+  "watchlist": [
+    { "chain": "COIN", "mint": "BTC", "symbol": "BTC" },
+    { "chain": "COIN", "mint": "LTC", "symbol": "LTC" }
+  ]
+}

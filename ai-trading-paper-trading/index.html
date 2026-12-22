@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 多智能體交易模擬盤（原版 vs 對照版）</title>
+<style>
+body{font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;margin:0;background:#0b1220;color:#e6edf7}
+main{max-width:960px;margin:0 auto;padding:36px 18px 64px}
+h1{font-size:30px;margin:0 0 8px}h2{font-size:19px;margin:34px 0 12px}
+.sub{color:#93a7c4;line-height:1.7;margin:0 0 20px}
+.flow{background:#131e33;border:1px solid #24365a;border-radius:14px;padding:16px;line-height:2;overflow-x:auto;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{background:#131e33;border:1px solid #24365a;border-radius:14px;padding:18px}
+.card h3{margin:0 0 4px;font-size:16px}.cap{color:#93a7c4;font-size:13px}
+.eq{font-size:32px;font-weight:700;margin:10px 0 2px}
+.pos{color:#2ee6a8}.neg{color:#ff7a7a}.muted{color:#93a7c4;font-size:13px;line-height:1.7}
+table{width:100%;border-collapse:collapse;background:#131e33;border:1px solid #24365a}
+th,td{padding:9px 10px;border-bottom:1px solid #1e2d4d;text-align:left;font-size:14px;vertical-align:top}
+th{color:#93a7c4;font-weight:600}.scroll{overflow-x:auto}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid #33507f}
+.warn{background:#2a2113;border:1px solid #6b5518;border-radius:14px;padding:16px;line-height:1.7;color:#f2d492;margin-top:28px}
+a{color:#5cc8ff}code{background:#1c2a47;padding:2px 6px;border-radius:6px}
+#updated{color:#2ee6a8;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>AI 多智能體交易模擬盤</h1>
+<p class="sub">Python 期末報告作品。核心原則：<b>規則負責交易，AI 負責分析；風控是 veto 否決制，不是投票制。</b><br>
+全程純模擬（Paper Trading）：不接錢包、無私鑰、不下真單，先用模擬驗證，再談真實資金。<br>
+<span id="updated">載入最新狀態中…</span>（GitHub Actions 每 5 分鐘自動掃描並更新本頁資料）</p>
+
+<div class="flow">Scout 掃描 → 安全檢查（RugCheck / GoPlus / Solana RPC）→ Whale 加減分 → <b>Risk 否決與倉位</b> → 模擬進場 → Exit 停損／分批止盈／移動停利 → Journal 日誌</div>
+
+<h2>A/B 對照：原版 vs 對照版</h2>
+<p class="sub">兩個帳戶看<b>同一份候選名單、同一份安全檢查結果</b>，唯一差異是 Whale 加分上限（原版 +20／對照版 +10），
+這樣績效差距才能歸因於封頂本身。每筆候選同時記錄未封頂與封頂雙分數。</p>
+<div class="cards" id="accounts"></div>
+
+<h2>選幣模式</h2>
+<div class="card">
+  <label><input type="radio" name="mode" value="auto"> <b>AI 自選</b>：程式自動掃描 SOL / ETH 鏈熱門與新代幣</label><br>
+  <label><input type="radio" name="mode" value="manual"> <b>我選幣</b>：只跑下面清單裡的幣（鏈上代幣仍要過安全檢查與 55 分門檻；主流幣門檻 35 分，不保證進場）</label>
+  <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+    <select id="wl-chain"><option value="COIN">主流幣本身（BTC/LTC…）</option><option value="SOL">SOL 鏈代幣</option><option value="ETH">ETH 鏈代幣</option></select>
+    <input id="wl-mint" placeholder="主流幣填代號如 BTC、LTC；鏈上代幣貼合約地址" style="flex:1;min-width:260px">
+    <input id="wl-symbol" placeholder="代號（可空）" style="width:110px">
+    <button id="wl-add" type="button">加入清單</button>
+  </div>
+  <ul id="wl-list" class="muted"></ul>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+    <button id="wl-save" type="button">儲存設定</button>
+    <button id="wl-run" type="button">立即跑一輪（本機）</button>
+    <button id="wl-download" type="button">下載 settings.json</button>
+  </div>
+  <p class="muted" id="wl-note">本機用「點我啟動」開啟時，儲存後立即生效。
+  GitHub Pages 上網頁不能寫回 repo：請下載 settings.json，上傳覆蓋 repo 的 data/settings.json，Actions 下一輪（5 分鐘內）就會照新設定跑；
+  或在 Actions 分頁 Run workflow 時填 mode 與 tokens，只跑那一輪。</p>
+</div>
+
+<h2>目前持倉</h2>
+<div class="scroll"><table id="positions"><thead><tr>
+<th>帳戶</th><th>代幣</th><th>進場價 (USD)</th><th>現價 (USD)</th><th>報酬</th><th>成本</th><th>進場分數</th>
+</tr></thead><tbody></tbody></table></div>
+<p class="muted" id="positions-empty"></p>
+
+<h2>最近一輪候選決策（雙分數）</h2>
+<div class="scroll"><table id="decisions"><thead><tr>
+<th>代幣</th><th>Scout</th><th>Whale 未封頂</th><th>Whale 封頂+10</th><th>總分（原版）</th><th>總分（對照版）</th><th>決策</th><th>原因</th>
+</tr></thead><tbody></tbody></table></div>
+
+<h2>已平倉交易（最近 20 筆）</h2>
+<div class="scroll"><table id="closed"><thead><tr>
+<th>帳戶</th><th>代幣</th><th>出場時間</th><th>已實現損益</th><th>出場原因</th>
+</tr></thead><tbody></tbody></table></div>
+<p class="muted" id="closed-empty"></p>
+
+<h2>怎麼跑</h2>
+<p class="sub"><code>python3 engine.py</code> 跑一輪雙帳戶模擬（狀態寫入 <code>data/state.json</code>）<br>
+<code>python3 app.py</code> 合成市場 demo　<code>python3 live.py --once</code> 單帳戶即時模擬<br>
+只用 Python 標準函式庫。參數：進場門檻 55 分、停損 -18%、TP1 +35% 分批、單檔 ≤8% 權益、最多 3 檔、平倉後冷卻 1 小時；
+安全資料缺失或 API 失敗一律擋下（fail-closed）。</p>
+<p><a href="output/dashboard.html">看 demo 儀表板（合成市場，非真實績效）→</a></p>
+
+<div class="warn">⚠️ 這是模擬盤，樣本累積中，數字不能證明策略能獲利，也不是投資建議。
+GitHub Actions 版出場檢查每 5 分鐘一次（沒有每 1 分鐘監控），模擬成交未包含真實 MEV、優先費與極端行情賣不掉的情況。</div>
+</main>
+<script>
+const fmt$=v=>"$"+Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtP=v=>v>=0.01?Number(v).toFixed(4):Number(v).toPrecision(3);
+const chainTag=c=>c==="COIN"?"主流幣":c+" 鏈";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function load(){
+  try{
+    const r=await fetch("data/state.json?ts="+Date.now(),{cache:"no-store"});
+    if(!r.ok) throw new Error(r.status);
+    const s=await r.json();
+    const t=new Date(s.updated_at);
+    document.getElementById("updated").textContent=
+      "最後更新："+t.toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false})+"（台北時間）・第 "+s.cycle+" 輪";
+    const order=["original","control"];
+    document.getElementById("accounts").innerHTML=order.map(k=>{
+      const a=s.accounts[k],st=a.stats||{};
+      const cls=st.total_pnl>=0?"pos":"neg";
+      return `<div class="card"><h3>${esc(st.label||k)}</h3>
+        <div class="cap">Whale 加分上限 +${st.whale_cap}・起始 ${fmt$(a.initial_capital)}</div>
+        <div class="eq">${fmt$(st.equity??a.cash)}</div>
+        <div class="${cls}">${st.total_pnl>=0?"+":""}${fmt$(st.total_pnl??0)}（${st.total_pnl_pct??0}%）</div>
+        <p class="muted">現金 ${fmt$(st.cash??a.cash)}・持倉 ${st.open_positions??0} 檔・已平倉 ${st.closed_trades??0} 筆${st.win_rate_pct!=null?"・勝率 "+st.win_rate_pct+"%":""}</p></div>`;
+    }).join("");
+    const posRows=[],closedRows=[];
+    for(const k of order){
+      const a=s.accounts[k],label=(a.stats||{}).label||k;
+      for(const p of Object.values(a.positions||{})){
+        const ret=p.last_price?((p.last_price/p.entry_price-1)*100):0;
+        posRows.push(`<tr><td>${esc(label)}</td><td><span class="tag">${esc(chainTag(p.chain))}</span> ${esc(p.symbol)}</td>
+          <td>${fmtP(p.entry_price)}</td><td>${fmtP(p.last_price||p.entry_price)}</td>
+          <td class="${ret>=0?"pos":"neg"}">${ret>=0?"+":""}${ret.toFixed(1)}%</td>
+          <td>${fmt$(p.cost_usd)}</td>
+          <td>Scout ${p.entry_scout}・Whale ${p.entry_whale_uncapped>0?"+":""}${p.entry_whale_uncapped}（封頂 ${p.entry_whale_capped10>0?"+":""}${p.entry_whale_capped10}）</td></tr>`);
+      }
+      for(const t of (a.closed_trades||[]).slice(-20).reverse()){
+        closedRows.push({time:t.exit_time,html:`<tr><td>${esc(label)}</td>
+          <td><span class="tag">${esc(chainTag(t.chain))}</span> ${esc(t.symbol)}</td>
+          <td>${new Date(t.exit_time).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false})}</td>
+          <td class="${t.realized_pnl>=0?"pos":"neg"}">${t.realized_pnl>=0?"+":""}${fmt$(t.realized_pnl)}</td>
+          <td>${esc(t.reason)}</td></tr>`});
+      }
+    }
+    document.querySelector("#positions tbody").innerHTML=posRows.join("");
+    document.getElementById("positions-empty").textContent=posRows.length?"":"目前兩個帳戶都空倉，等待符合門檻的候選。";
+    document.querySelector("#closed tbody").innerHTML=
+      closedRows.sort((a,b)=>b.time.localeCompare(a.time)).slice(0,20).map(r=>r.html).join("");
+    document.getElementById("closed-empty").textContent=closedRows.length?"":"尚無已平倉交易。";
+    document.querySelector("#decisions tbody").innerHTML=(s.decisions||[]).map(d=>`<tr>
+      <td><span class="tag">${esc(chainTag(d.chain))}</span> ${esc(d.symbol)}</td><td>${d.scout}</td>
+      <td>${d.whale_uncapped>0?"+":""}${d.whale_uncapped}</td><td>${d.whale_capped10>0?"+":""}${d.whale_capped10}</td>
+      <td>${d.total_uncapped}</td><td>${d.total_capped10}</td>
+      <td>${esc(d.decision)}</td><td class="muted">${esc(d.reason)}</td></tr>`).join("");
+  }catch(e){
+    document.getElementById("updated").textContent="尚未有狀態資料：等 GitHub Actions 跑完第一輪（或手動 Run workflow）後自動出現。";
+  }
+}
+load(); setInterval(load,60000);
+
+// ---- 選幣模式 ----
+let settings={mode:"auto",watchlist:[]};
+function renderSettings(){
+  document.querySelectorAll('input[name="mode"]').forEach(r=>r.checked=r.value===settings.mode);
+  document.getElementById("wl-list").innerHTML=settings.watchlist.map((w,i)=>
+    `<li><span class="tag">${esc(chainTag(w.chain))}</span> ${esc(w.symbol||"")} <code>${esc(w.mint)}</code>
+     <button type="button" data-remove="${i}">移除</button></li>`).join("")
+    ||"<li>清單是空的：切到「我選幣」前先加入至少一隻幣。</li>";
+  document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{
+    settings.watchlist.splice(Number(b.dataset.remove),1);renderSettings();});
+}
+async function loadSettings(){
+  for(const url of ["/api/settings","data/settings.json?ts="+Date.now()]){
+    try{const r=await fetch(url,{cache:"no-store"});if(r.ok){settings=await r.json();break;}}catch(e){}
+  }
+  renderSettings();
+}
+document.querySelectorAll('input[name="mode"]').forEach(r=>r.onchange=()=>settings.mode=r.value);
+document.getElementById("wl-add").onclick=()=>{
+  const chain=document.getElementById("wl-chain").value;
+  let mint=document.getElementById("wl-mint").value.trim();
+  const symbol=document.getElementById("wl-symbol").value.trim();
+  if(!mint){alert("先貼上代幣合約地址");return;}
+  if(chain==="ETH") mint=mint.toLowerCase();
+  if(chain==="COIN") mint=mint.toUpperCase().replace(/-USD$/,"");
+  if(!settings.watchlist.some(w=>w.chain===chain&&w.mint===mint))
+    settings.watchlist.push({chain,mint,symbol});
+  settings.mode="manual";
+  document.getElementById("wl-mint").value="";document.getElementById("wl-symbol").value="";
+  renderSettings();
+};
+document.getElementById("wl-save").onclick=async()=>{
+  try{
+    const r=await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(settings)});
+    if(!r.ok) throw new Error(r.status);
+    alert("已儲存，下一輪掃描照新設定跑。");
+  }catch(e){
+    alert("這裡是 GitHub Pages，網頁不能直接存回 repo。請按「下載 settings.json」，上傳覆蓋 repo 的 data/settings.json。");
+  }
+};
+document.getElementById("wl-run").onclick=async()=>{
+  const btn=document.getElementById("wl-run");btn.disabled=true;btn.textContent="跑一輪中…";
+  try{
+    await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(settings)});
+    const r=await fetch("/api/run",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+    if(!r.ok) throw new Error(r.status);
+    await load();alert("跑完了，畫面已更新。");
+  }catch(e){alert("本機伺服器沒開：請用「點我啟動」開啟，或等 GitHub Actions 自動跑。");}
+  btn.disabled=false;btn.textContent="立即跑一輪（本機）";
+};
+document.getElementById("wl-download").onclick=()=>{
+  const blob=new Blob([JSON.stringify(settings,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="settings.json";a.click();URL.revokeObjectURL(a.href);
+};
+loadSettings();
+</script>
+</body>
+</html>

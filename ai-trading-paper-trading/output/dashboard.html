@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Trading Paper MVP</title><style>
+body{font-family:system-ui,sans-serif;margin:24px;background:#f7f8fa;color:#14202e}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.card{background:#fff;border:1px solid #dde3ea;border-radius:12px;padding:14px}
+.k{font-size:12px;color:#66788c}.v{font-size:20px;font-weight:700;margin-top:4px}
+.panel{background:#fff;border:1px solid #dde3ea;border-radius:12px;padding:16px;margin-top:16px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;border-bottom:1px solid #edf0f4;text-align:left}
+.pos{color:#0a7d4f}.neg{color:#c0392b}pre{overflow:auto;font-size:12px;line-height:1.5}
+.warn{background:#fff7e6;border:1px solid #f0d9a0;border-radius:12px;padding:12px;margin-top:16px}
+</style></head><body>
+<h1>AI Trading Paper MVP</h1>
+<p>Scout → RugCheck → Whale → <b>Risk veto</b> → Paper → Exit → Journal</p>
+<div class="cards"><div class="card"><div class="k">Final equity</div><div class="v">$1,140.72</div></div><div class="card"><div class="k">Total PnL</div><div class="v">$+140.72 (+14.07%)</div></div><div class="card"><div class="k">Scanned / Blocked</div><div class="v">1081 / 881</div></div><div class="card"><div class="k">Closed trades</div><div class="v">15</div></div><div class="card"><div class="k">Win rate</div><div class="v">46.7%</div></div><div class="card"><div class="k">Max drawdown</div><div class="v">-4.34%</div></div></div>
+<div class="panel"><h2>Equity curve</h2><svg viewBox="0 0 720 180" width="100%"><polyline fill="none" stroke="#0a7d4f" stroke-width="2" points="0.0,158.0 3.0,162.1 6.0,164.5 9.0,169.8 12.1,167.7 15.1,171.5 18.1,170.4 21.1,172.0 24.1,167.7 27.1,162.2 30.1,160.6 33.1,157.1 36.2,154.6 39.2,165.1 42.2,159.0 45.2,146.2 48.2,143.9 51.2,142.8 54.2,140.7 57.2,139.6 60.3,135.4 63.3,133.0 66.3,135.5 69.3,136.6 72.3,139.9 75.3,143.3 78.3,145.2 81.3,143.9 84.4,142.1 87.4,143.8 90.4,144.5 93.4,147.4 96.4,151.4 99.4,149.8 102.4,149.8 105.4,150.1 108.5,149.4 111.5,149.4 114.5,146.9 117.5,145.9 120.5,144.0 123.5,144.1 126.5,145.0 129.5,145.0 132.6,145.0 135.6,143.2 138.6,145.6 141.6,145.3 144.6,142.7 147.6,140.6 150.6,132.8 153.6,126.9 156.7,125.4 159.7,121.3 162.7,121.6 165.7,120.5 168.7,118.9 171.7,120.6 174.7,116.9 177.7,116.6 180.8,118.7 183.8,113.4 186.8,111.8 189.8,111.8 192.8,112.9 195.8,110.6 198.8,109.3 201.8,104.6 204.9,104.6 207.9,111.9 210.9,107.1 213.9,106.4 216.9,105.1 219.9,105.0 222.9,103.0 225.9,102.6 229.0,101.1 232.0,101.7 235.0,100.8 238.0,98.8 241.0,99.0 244.0,98.8 247.0,100.5 250.0,99.6 253.1,100.6 256.1,97.7 259.1,96.3 262.1,96.4 265.1,99.7 268.1,99.4 271.1,101.3 274.1,102.2 277.2,101.8 280.2,102.2 283.2,103.2 286.2,101.5 289.2,101.6 292.2,103.1 295.2,103.5 298.2,96.8 301.3,92.3 304.3,94.9 307.3,94.0 310.3,86.0 313.3,84.3 316.3,80.8 319.3,82.2 322.3,83.4 325.4,86.2 328.4,89.0 331.4,86.3 334.4,82.8 337.4,82.7 340.4,81.3 343.4,82.4 346.4,84.4 349.5,85.0 352.5,83.5 355.5,83.0 358.5,81.6 361.5,75.0 364.5,78.0 367.5,80.3 370.5,84.3 373.6,86.4 376.6,82.6 379.6,77.2 382.6,70.6 385.6,61.8 388.6,59.0 391.6,69.0 394.6,72.1 397.7,73.0 400.7,70.8 403.7,70.3 406.7,63.0 409.7,61.3 412.7,60.5 415.7,57.8 418.7,59.2 421.8,48.1 424.8,41.4 427.8,47.7 430.8,45.3 433.8,46.8 436.8,44.8 439.8,47.6 442.8,45.6 445.9,43.3 448.9,42.1 451.9,41.5 454.9,45.1 457.9,44.6 460.9,40.8 463.9,38.7 466.9,40.3 470.0,34.9 473.0,36.3 476.0,37.8 479.0,39.1 482.0,35.9 485.0,35.0 488.0,32.8 491.0,26.3 494.1,27.8 497.1,28.9 500.1,33.2 503.1,29.2 506.1,26.7 509.1,25.5 512.1,26.6 515.1,31.1 518.2,31.3 521.2,31.9 524.2,28.7 527.2,17.1 530.2,19.1 533.2,19.0 536.2,22.0 539.2,21.3 542.3,20.2 545.3,20.1 548.3,21.1 551.3,18.7 554.3,18.6 557.3,15.3 560.3,17.2 563.3,30.9 566.4,33.1 569.4,30.6 572.4,34.0 575.4,32.2 578.4,38.5 581.4,39.6 584.4,40.7 587.4,34.0 590.5,33.9 593.5,31.1 596.5,27.9 599.5,28.4 602.5,27.9 605.5,30.3 608.5,22.0 611.5,10.1 614.6,8.0 617.6,23.1 620.6,27.9 623.6,29.4 626.6,18.0 629.6,20.0 632.6,23.9 635.6,30.9 638.7,23.9 641.7,20.5 644.7,19.4 647.7,23.4 650.7,28.5 653.7,32.7 656.7,35.0 659.7,36.5 662.8,31.9 665.8,28.8 668.8,32.8 671.8,36.0 674.8,39.5 677.8,49.9 680.8,40.8 683.8,41.4 686.9,39.0 689.9,35.2 692.9,33.1 695.9,34.8 698.9,32.7 701.9,30.8 704.9,30.2 707.9,34.8 711.0,37.8 714.0,37.3 717.0,39.2 720.0,43.3"/></svg></div>
+<div class="panel"><h2>Closed trades</h2><table>
+<tr><th>Symbol</th><th>Ticks</th><th>PnL</th><th>Exit reason</th></tr><tr><td>BONKO</td><td>1→7</td><td class='neg'>$-13.67</td><td>STOP_LOSS</td></tr><tr><td>ORBIT</td><td>3→26</td><td class='neg'>$-16.00</td><td>STOP_LOSS</td></tr><tr><td>DROOPZ</td><td>26→32</td><td class='neg'>$-8.97</td><td>STOP_LOSS</td></tr><tr><td>TURBO</td><td>5→33</td><td class='pos'>$+36.62</td><td>TRAILING_STOP</td></tr><tr><td>SNIXEL</td><td>7→97</td><td class='pos'>$+30.47</td><td>TIME_STOP</td></tr><tr><td>DOGGO</td><td>36→98</td><td class='pos'>$+7.70</td><td>TRAILING_STOP</td></tr><tr><td>MOCHI</td><td>34→124</td><td class='pos'>$+31.94</td><td>TIME_STOP</td></tr><tr><td>DROOPZ</td><td>126→160</td><td class='neg'>$-11.34</td><td>STOP_LOSS</td></tr><tr><td>BONKO</td><td>97→187</td><td class='pos'>$+52.19</td><td>TIME_STOP</td></tr><tr><td>ORBIT</td><td>100→190</td><td class='pos'>$+61.66</td><td>TIME_STOP</td></tr><tr><td>MOCHI</td><td>160→193</td><td class='neg'>$-10.75</td><td>STOP_LOSS</td></tr><tr><td>VEXOO</td><td>192→228</td><td class='neg'>$-14.66</td><td>STOP_LOSS</td></tr><tr><td>TURBO</td><td>187→240</td><td class='neg'>$-7.59</td><td>END_OF_RUN</td></tr><tr><td>NOODL</td><td>197→240</td><td class='pos'>$+13.79</td><td>END_OF_RUN</td></tr><tr><td>SNIXEL</td><td>228→240</td><td class='neg'>$-10.65</td><td>END_OF_RUN</td></tr></table></div>
+<div class="panel"><h2>Agent log (last 120)</h2><pre>[208] RUG   BLOCKED NEKO     score 82.9: freeze authority enabled; top10 holders 57% &gt; 45%; LP locked 13% &lt; 50%
+[208] RUG   BLOCKED PUDGY    score 76.9: top10 holders 60% &gt; 45%; LP locked 6% &lt; 50%
+[208] RUG   BLOCKED ZOPPY    score 69.2: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[209] RUG   BLOCKED BASED    score 93.0: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[209] RUG   BLOCKED ZOPPY    score 84.7: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[209] RUG   BLOCKED NEKO     score 67.2: freeze authority enabled; top10 holders 57% &gt; 45%; LP locked 13% &lt; 50%
+[210] RUG   BLOCKED ZOPPY    score 93.0: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[210] RUG   BLOCKED BASED    score 93.0: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[210] RUG   BLOCKED SIGMA    score 59.4: mint authority not renounced; liquidity $19,822 &lt; $30,000; top10 holders 56% &gt; 45%; LP locked 31% &lt; 50%
+[211] RUG   BLOCKED ZOPPY    score 93.0: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[211] RUG   BLOCKED BASED    score 93.0: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[211] RUG   BLOCKED PUDGY    score 73.2: top10 holders 60% &gt; 45%; LP locked 6% &lt; 50%
+[211] RUG   BLOCKED SIGMA    score 59.8: mint authority not renounced; liquidity $19,829 &lt; $30,000; top10 holders 56% &gt; 45%; LP locked 31% &lt; 50%
+[212] RUG   BLOCKED ZOPPY    score 93.0: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[212] RUG   BLOCKED NEKO     score 78.0: freeze authority enabled; top10 holders 57% &gt; 45%; LP locked 13% &lt; 50%
+[212] RUG   BLOCKED BASED    score 76.2: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[212] RUG   BLOCKED PUDGY    score 69.9: top10 holders 60% &gt; 45%; LP locked 6% &lt; 50%
+[212] RUG   BLOCKED SIGMA    score 68.8: mint authority not renounced; liquidity $19,938 &lt; $30,000; top10 holders 56% &gt; 45%; LP locked 31% &lt; 50%
+[213] RUG   BLOCKED PUDGY    score 85.0: top10 holders 60% &gt; 45%; LP locked 6% &lt; 50%
+[213] RUG   BLOCKED BASED    score 79.0: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[213] RUG   BLOCKED ZOPPY    score 74.4: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[214] RUG   BLOCKED PUDGY    score 85.0: top10 holders 60% &gt; 45%; LP locked 6% &lt; 50%
+[214] RUG   BLOCKED ZOPPY    score 82.5: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[215] RUG   BLOCKED ZOPPY    score 64.5: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[216] RUG   BLOCKED ZOPPY    score 93.0: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[216] RUG   BLOCKED BASED    score 93.0: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[216] RUG   BLOCKED VOLTA    score 85.0: mint authority not renounced; freeze authority enabled; top10 holders 79% &gt; 45%; LP locked 4% &lt; 50%
+[217] RUG   BLOCKED ZOPPY    score 93.0: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[217] RUG   BLOCKED BASED    score 93.0: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[217] RUG   BLOCKED VOLTA    score 77.9: mint authority not renounced; freeze authority enabled; top10 holders 79% &gt; 45%; LP locked 4% &lt; 50%
+[218] RUG   BLOCKED BASED    score 80.2: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[218] RUG   BLOCKED RETRO    score 77.7: top10 holders 81% &gt; 45%; LP locked 10% &lt; 50%
+[218] RUG   BLOCKED VOLTA    score 76.9: mint authority not renounced; freeze authority enabled; top10 holders 79% &gt; 45%; LP locked 4% &lt; 50%
+[219] RUG   BLOCKED PEPE2    score 85.5: top10 holders 72% &gt; 45%; LP locked 5% &lt; 50%
+[219] RUG   BLOCKED RETRO    score 85.0: top10 holders 81% &gt; 45%; LP locked 10% &lt; 50%
+[219] RUG   BLOCKED VOLTA    score 85.0: mint authority not renounced; freeze authority enabled; top10 holders 79% &gt; 45%; LP locked 4% &lt; 50%
+[219] RUG   BLOCKED SIGMA    score 75.0: mint authority not renounced; liquidity $20,201 &lt; $30,000; top10 holders 56% &gt; 45%; LP locked 31% &lt; 50%
+[220] RUG   BLOCKED MOGLO    score 93.0: top10 holders 71% &gt; 45%; LP locked 31% &lt; 50%
+[220] RUG   BLOCKED BASED    score 93.0: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[220] RUG   BLOCKED RETRO    score 85.0: top10 holders 81% &gt; 45%; LP locked 10% &lt; 50%
+[220] RUG   BLOCKED VOLTA    score 85.0: mint authority not renounced; freeze authority enabled; top10 holders 79% &gt; 45%; LP locked 4% &lt; 50%
+[221] RUG   BLOCKED ZOPPY    score 91.1: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[221] RUG   BLOCKED RETRO    score 85.0: top10 holders 81% &gt; 45%; LP locked 10% &lt; 50%
+[221] RUG   BLOCKED VOLTA    score 85.0: mint authority not renounced; freeze authority enabled; top10 holders 79% &gt; 45%; LP locked 4% &lt; 50%
+[221] RUG   BLOCKED SIGMA    score 75.0: mint authority not renounced; liquidity $20,697 &lt; $30,000; top10 holders 56% &gt; 45%; LP locked 31% &lt; 50%
+[222] RUG   BLOCKED RETRO    score 85.0: top10 holders 81% &gt; 45%; LP locked 10% &lt; 50%
+[222] RUG   BLOCKED BASED    score 79.4: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[222] RUG   BLOCKED NEKO     score 76.7: freeze authority enabled; top10 holders 57% &gt; 45%; LP locked 13% &lt; 50%
+[223] RUG   BLOCKED BASED    score 93.0: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[223] RUG   BLOCKED VOLTA    score 85.0: mint authority not renounced; freeze authority enabled; top10 holders 79% &gt; 45%; LP locked 4% &lt; 50%
+[223] RUG   BLOCKED RETRO    score 83.1: top10 holders 81% &gt; 45%; LP locked 10% &lt; 50%
+[223] RUG   BLOCKED ZOPPY    score 64.5: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[224] RUG   BLOCKED ZOPPY    score 93.0: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[224] RUG   BLOCKED BASED    score 80.0: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[224] RUG   BLOCKED CHAD     score 76.7: top10 holders 47% &gt; 45%; LP locked 40% &lt; 50%
+[224] RUG   BLOCKED VOLTA    score 76.0: mint authority not renounced; freeze authority enabled; top10 holders 79% &gt; 45%; LP locked 4% &lt; 50%
+[224] RUG   BLOCKED PEPE2    score 72.0: top10 holders 72% &gt; 45%; LP locked 5% &lt; 50%
+[225] RUG   BLOCKED ZOPPY    score 93.0: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[225] RUG   BLOCKED BASED    score 93.0: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[225] RUG   BLOCKED PEPE2    score 65.2: top10 holders 72% &gt; 45%; LP locked 5% &lt; 50%
+[225] RUG   BLOCKED MOGLO    score 62.0: top10 holders 71% &gt; 45%; LP locked 31% &lt; 50%
+[225] RUG   BLOCKED RETRO    score 61.3: top10 holders 81% &gt; 45%; LP locked 10% &lt; 50%
+[226] RUG   BLOCKED ZOPPY    score 93.0: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[226] RUG   BLOCKED BASED    score 83.9: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[226] RUG   BLOCKED MOGLO    score 79.1: top10 holders 71% &gt; 45%; LP locked 31% &lt; 50%
+[227] RUG   BLOCKED ZOPPY    score 93.0: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[227] RUG   BLOCKED BASED    score 93.0: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[227] RUG   BLOCKED NEKO     score 72.5: freeze authority enabled; top10 holders 57% &gt; 45%; LP locked 13% &lt; 50%
+[227] RUG   BLOCKED LAMBO    score 69.1: mint authority not renounced; freeze authority enabled; top10 holders 76% &gt; 45%; LP locked 32% &lt; 50%
+[228] EXIT  SELL    VEXOO    STOP_LOSS: sold 100% @ 0.011636, pnl $-14.66 (slip 0.01%)
+[228] RUG   BLOCKED BASED    score 93.0: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[228] RUG   BLOCKED NEKO     score 85.0: freeze authority enabled; top10 holders 57% &gt; 45%; LP locked 13% &lt; 50%
+[228] RUG   BLOCKED ZOPPY    score 84.4: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[228] RISK  BUY     SNIXEL   $85.20 @ 0.009672 (slip 0.03%) scout 80.3 whale +6
+[228] RUG   BLOCKED MOGLO    score 63.5: top10 holders 71% &gt; 45%; LP locked 31% &lt; 50%
+[229] RUG   BLOCKED BASED    score 93.0: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[229] RUG   BLOCKED ZOPPY    score 85.1: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[229] RUG   BLOCKED NEKO     score 85.0: freeze authority enabled; top10 holders 57% &gt; 45%; LP locked 13% &lt; 50%
+[229] RUG   BLOCKED FROGG    score 61.6: mint authority not renounced; top10 holders 48% &gt; 45%; LP locked 25% &lt; 50%
+[230] RUG   BLOCKED ZOPPY    score 93.0: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[230] RUG   BLOCKED BASED    score 93.0: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[230] RUG   BLOCKED FROGG    score 91.2: mint authority not renounced; top10 holders 48% &gt; 45%; LP locked 25% &lt; 50%
+[230] RUG   BLOCKED MOGLO    score 62.9: top10 holders 71% &gt; 45%; LP locked 31% &lt; 50%
+[231] RUG   BLOCKED ZOPPY    score 93.0: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[231] RUG   BLOCKED PUDGY    score 85.0: top10 holders 60% &gt; 45%; LP locked 6% &lt; 50%
+[231] RUG   BLOCKED KAPPA    score 67.1: mint authority not renounced; top10 holders 71% &gt; 45%; LP locked 6% &lt; 50%
+[232] RUG   BLOCKED ZOPPY    score 93.0: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[232] RUG   BLOCKED KAPPA    score 79.3: mint authority not renounced; top10 holders 71% &gt; 45%; LP locked 6% &lt; 50%
+[232] RUG   BLOCKED BLURK    score 69.4: freeze authority enabled; top10 holders 56% &gt; 45%; LP locked 35% &lt; 50%
+[232] RUG   BLOCKED CHAD     score 60.9: top10 holders 47% &gt; 45%; LP locked 40% &lt; 50%
+[233] RUG   BLOCKED ZOPPY    score 93.0: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[233] RUG   BLOCKED RETRO    score 85.0: top10 holders 81% &gt; 45%; LP locked 10% &lt; 50%
+[234] RUG   BLOCKED ZOPPY    score 89.7: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[234] RUG   BLOCKED BASED    score 60.2: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[235] RUG   BLOCKED ZOPPY    score 93.0: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[235] RUG   BLOCKED BASED    score 60.8: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[235] RUG   BLOCKED VOLTA    score 60.6: mint authority not renounced; freeze authority enabled; top10 holders 79% &gt; 45%; LP locked 4% &lt; 50%
+[235] RUG   BLOCKED CHAD     score 60.4: top10 holders 47% &gt; 45%; LP locked 40% &lt; 50%
+[236] RUG   BLOCKED NEKO     score 83.8: freeze authority enabled; top10 holders 57% &gt; 45%; LP locked 13% &lt; 50%
+[236] RUG   BLOCKED ZOPPY    score 79.7: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[236] RUG   BLOCKED PUDGY    score 57.2: top10 holders 60% &gt; 45%; LP locked 6% &lt; 50%
+[237] RUG   BLOCKED KAPPA    score 80.0: mint authority not renounced; top10 holders 71% &gt; 45%; LP locked 6% &lt; 50%
+[237] RUG   BLOCKED ZOPPY    score 63.2: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[237] RUG   BLOCKED RETRO    score 61.6: top10 holders 81% &gt; 45%; LP locked 10% &lt; 50%
+[237] RUG   BLOCKED NEKO     score 55.7: freeze authority enabled; top10 holders 57% &gt; 45%; LP locked 13% &lt; 50%
+[238] RUG   BLOCKED ZOPPY    score 67.4: mint authority not renounced; top10 holders 72% &gt; 45%; LP locked 36% &lt; 50%
+[238] RUG   BLOCKED LAMBO    score 65.8: mint authority not renounced; freeze authority enabled; top10 holders 76% &gt; 45%; LP locked 32% &lt; 50%
+[238] RUG   BLOCKED NEKO     score 61.2: freeze authority enabled; top10 holders 57% &gt; 45%; LP locked 13% &lt; 50%
+[239] RUG   BLOCKED RETRO    score 85.0: top10 holders 81% &gt; 45%; LP locked 10% &lt; 50%
+[239] RUG   BLOCKED PUDGY    score 80.4: top10 holders 60% &gt; 45%; LP locked 6% &lt; 50%
+[239] RUG   BLOCKED BASED    score 73.3: top10 holders 75% &gt; 45%; LP locked 2% &lt; 50%
+[239] RUG   BLOCKED WAGMI    score 70.2: freeze authority enabled; top10 holders 48% &gt; 45%; LP locked 30% &lt; 50%
+[240] RUG   BLOCKED PEPE2    score 67.2: top10 holders 72% &gt; 45%; LP locked 5% &lt; 50%
+[240] RUG   BLOCKED LAMBO    score 67.0: mint authority not renounced; freeze authority enabled; top10 holders 76% &gt; 45%; LP locked 32% &lt; 50%
+[240] RUG   BLOCKED NEKO     score 65.2: freeze authority enabled; top10 holders 57% &gt; 45%; LP locked 13% &lt; 50%
+[240] RUG   BLOCKED WAGMI    score 58.2: freeze authority enabled; top10 holders 48% &gt; 45%; LP locked 30% &lt; 50%
+[240] RUG   BLOCKED FROGG    score 56.4: mint authority not renounced; top10 holders 48% &gt; 45%; LP locked 25% &lt; 50%
+[240] EXIT  SELL    TURBO    END_OF_RUN: sold 100% @ 0.060687, pnl $-7.59 (slip 0.01%)
+[240] EXIT  SELL    NOODL    END_OF_RUN: sold 100% @ 0.001009, pnl $+13.79 (slip 0.04%)
+[240] EXIT  SELL    SNIXEL   END_OF_RUN: sold 100% @ 0.008508, pnl $-10.65 (slip 0.03%)</pre></div>
+<div class="warn"><b>模擬盤提醒：</b>demo (synthetic market, not real data)。結果不代表真實市場表現，
+更不是收益保證。實盤前必須用真實資料長時間驗證滑點、流動性與最大回撤。</div>
+</body></html>

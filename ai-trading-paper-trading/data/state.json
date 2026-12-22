@@ -1,0 +1,461 @@
+{
+  "accounts": {
+    "original": {
+      "cash": 958.41,
+      "initial_capital": 1000.0,
+      "positions": {
+        "SOL:6tnF34oy1V414TLG5ESR7k1JpfVVgtUe2BgCVFh2rKgR": {
+          "chain": "SOL",
+          "mint": "6tnF34oy1V414TLG5ESR7k1JpfVVgtUe2BgCVFh2rKgR",
+          "symbol": "OBLIT",
+          "entry_time": "2026-12-22T16:16:35.864881+00:00",
+          "entry_price": 0.000261197871054288,
+          "qty": 158829.87419670602,
+          "cost_usd": 41.59,
+          "peak_price": 0.000261197871054288,
+          "last_price": 0.000261056141539745,
+          "tp1_done": false,
+          "tp2_done": false,
+          "realized_pnl": 0.0,
+          "pair_url": "https://www.geckoterminal.com/solana/pools/CMsaLDspUGLJnVS8fCe3b5dYAv66xodSNhJFWR9n2UKa",
+          "entry_scout": 69.5,
+          "entry_whale_uncapped": 3.8,
+          "entry_whale_capped10": 3.8,
+          "entry_total": 73.3,
+          "params": {
+            "entry_score": 55.0,
+            "stop_pct": -0.18,
+            "tp1_pct": 0.35,
+            "tp2_pct": 0.8,
+            "trailing_pct": 0.22,
+            "max_hold_minutes": 360.0
+          }
+        }
+      },
+      "closed_trades": [],
+      "equity_history": [
+        [
+          "2026-12-22T05:36:20.640250+00:00",
+          1000.0
+        ],
+        [
+          "2026-12-22T15:40:03.673000+00:00",
+          1000.0
+        ],
+        [
+          "2026-12-22T16:16:48.668457+00:00",
+          1000.0
+        ]
+      ],
+      "cooldown_until": {},
+      "day": "2026-12-22",
+      "day_start_equity": 1000.0,
+      "stats": {
+        "label": "鏈上代幣模擬盤（原版）",
+        "whale_cap": 20.0,
+        "equity": 1000.0,
+        "cash": 958.41,
+        "total_pnl": 0.0,
+        "total_pnl_pct": 0.0,
+        "open_positions": 1,
+        "closed_trades": 0,
+        "win_rate_pct": null
+      }
+    },
+    "control": {
+      "cash": 958.41,
+      "initial_capital": 1000.0,
+      "positions": {
+        "SOL:6tnF34oy1V414TLG5ESR7k1JpfVVgtUe2BgCVFh2rKgR": {
+          "chain": "SOL",
+          "mint": "6tnF34oy1V414TLG5ESR7k1JpfVVgtUe2BgCVFh2rKgR",
+          "symbol": "OBLIT",
+          "entry_time": "2026-12-22T16:16:35.864881+00:00",
+          "entry_price": 0.000261197871054288,
+          "qty": 158829.87419670602,
+          "cost_usd": 41.59,
+          "peak_price": 0.000261197871054288,
+          "last_price": 0.000261056141539745,
+          "tp1_done": false,
+          "tp2_done": false,
+          "realized_pnl": 0.0,
+          "pair_url": "https://www.geckoterminal.com/solana/pools/CMsaLDspUGLJnVS8fCe3b5dYAv66xodSNhJFWR9n2UKa",
+          "entry_scout": 69.5,
+          "entry_whale_uncapped": 3.8,
+          "entry_whale_capped10": 3.8,
+          "entry_total": 73.3,
+          "params": {
+            "entry_score": 55.0,
+            "stop_pct": -0.18,
+            "tp1_pct": 0.35,
+            "tp2_pct": 0.8,
+            "trailing_pct": 0.22,
+            "max_hold_minutes": 360.0
+          }
+        }
+      },
+      "closed_trades": [],
+      "equity_history": [
+        [
+          "2026-12-22T05:36:20.640250+00:00",
+          1000.0
+        ],
+        [
+          "2026-12-22T15:40:03.673000+00:00",
+          1000.0
+        ],
+        [
+          "2026-12-22T16:16:48.668457+00:00",
+          1000.0
+        ]
+      ],
+      "cooldown_until": {},
+      "day": "2026-12-22",
+      "day_start_equity": 1000.0,
+      "stats": {
+        "label": "鏈上代幣模擬盤（對照版）",
+        "whale_cap": 10.0,
+        "equity": 1000.0,
+        "cash": 958.41,
+        "total_pnl": 0.0,
+        "total_pnl_pct": 0.0,
+        "open_positions": 1,
+        "closed_trades": 0,
+        "win_rate_pct": null
+      }
+    }
+  },
+  "decisions": [
+    {
+      "chain": "SOL",
+      "symbol": "OBLIT",
+      "mint": "6tnF34oy1V414TLG5ESR7k1JpfVVgtUe2BgCVFh2rKgR",
+      "price": 0.000261056141539745,
+      "liquidity_usd": 38303,
+      "scout": 69.5,
+      "whale_uncapped": 3.8,
+      "whale_capped10": 3.8,
+      "total_uncapped": 73.3,
+      "total_capped10": 73.3,
+      "pair_url": "https://www.geckoterminal.com/solana/pools/CMsaLDspUGLJnVS8fCe3b5dYAv66xodSNhJFWR9n2UKa",
+      "threshold": 55.0,
+      "decision": "ENTER",
+      "reason": "進場：鏈上代幣模擬盤（原版）、鏈上代幣模擬盤（對照版）",
+      "facts": {
+        "top10_pct": 22.04,
+        "lp_locked_pct": 91.1,
+        "rugcheck_score": 1
+      }
+    },
+    {
+      "chain": "SOL",
+      "symbol": "SOLC",
+      "mint": "9Dhqtqn6CbMobNBcEZVDD6MUNJjsxdx4RNrtKWAUSoLC",
+      "price": 0.0025703608453965113,
+      "liquidity_usd": 137739,
+      "scout": 46.9,
+      "whale_uncapped": -0.5,
+      "whale_capped10": -0.5,
+      "total_uncapped": 46.4,
+      "total_capped10": 46.4,
+      "pair_url": "https://www.geckoterminal.com/solana/pools/3EEzxPgc5z3Ezx1YmqmxYEko96hohke8DXpNQAq9qnTC",
+      "threshold": 55.0,
+      "decision": "BLOCKED",
+      "reason": "LP locked 43% < 50%",
+      "facts": {
+        "top10_pct": 21.0,
+        "lp_locked_pct": 43.24,
+        "rugcheck_score": 1
+      }
+    },
+    {
+      "chain": "SOL",
+      "symbol": "Grinch",
+      "mint": "FmfvfVzs34gWQgCQ2w4qdP8ZBX9JvS3fPFJawJJJ6Ler",
+      "price": 0.0006988232149203444,
+      "liquidity_usd": 59331,
+      "scout": 46.5,
+      "whale_uncapped": 0.1,
+      "whale_capped10": 0.1,
+      "total_uncapped": 46.6,
+      "total_capped10": 46.6,
+      "pair_url": "https://www.geckoterminal.com/solana/pools/4jLR48sHM5ZvyLKXWbrnskjbMko8y64UgKHna6zyJqXN",
+      "threshold": 55.0,
+      "decision": "BLOCKED",
+      "reason": "LP locked 48% < 50%",
+      "facts": {
+        "top10_pct": 20.65,
+        "lp_locked_pct": 48.38,
+        "rugcheck_score": 1
+      }
+    },
+    {
+      "chain": "SOL",
+      "symbol": "YOKAI",
+      "mint": "9MX6LvQ3QSc7e7k1jNGg7xVzmhjoqTWTVVVndUNjpump",
+      "price": 0.00024008532874906884,
+      "liquidity_usd": 59840,
+      "scout": 39.6,
+      "whale_uncapped": -3.1,
+      "whale_capped10": -3.1,
+      "total_uncapped": 36.5,
+      "total_capped10": 36.5,
+      "pair_url": "https://www.geckoterminal.com/solana/pools/Bwt31eQtPzksWjWtYEgDgBayjYodVj6YNasU5vewqWvS",
+      "threshold": 55.0,
+      "decision": "BLOCKED",
+      "reason": "LP locked 0% < 50%；rugcheck score 51 > 30.0",
+      "facts": {
+        "top10_pct": 44.79,
+        "lp_locked_pct": 0.0,
+        "rugcheck_score": 51
+      }
+    },
+    {
+      "chain": "SOL",
+      "symbol": "SPILLY",
+      "mint": "47qrS2LT6Xf5EhXxxCTphJzudjp3fYzMkCAut4UApump",
+      "price": 0.0010674614276029038,
+      "liquidity_usd": 69964,
+      "scout": 33.5,
+      "whale_uncapped": 10.1,
+      "whale_capped10": 10.0,
+      "total_uncapped": 43.6,
+      "total_capped10": 43.5,
+      "pair_url": "https://www.geckoterminal.com/solana/pools/CpwRwknno29U5gcuRN56yroo9FbVuEpYtLs9AcFPEjfo",
+      "threshold": 55.0,
+      "decision": "PASS",
+      "reason": "總分未達 55 或風控否決",
+      "facts": {
+        "top10_pct": 9.04,
+        "lp_locked_pct": 100.0,
+        "rugcheck_score": 1
+      }
+    },
+    {
+      "chain": "SOL",
+      "symbol": "Pilly",
+      "mint": "5b5prUum7FHfEhbsAkv2Y5SLxNu8xsg9p6PNhJ2kpump",
+      "price": 0.0005083919237733479,
+      "liquidity_usd": 73270,
+      "scout": 28.9,
+      "whale_uncapped": 16.2,
+      "whale_capped10": 10.0,
+      "total_uncapped": 45.1,
+      "total_capped10": 38.9,
+      "pair_url": "https://www.geckoterminal.com/solana/pools/vYVCAUs1VBxVNJvsrLgVz6uH2RS2iQJTtZTLQwkgZ9D",
+      "threshold": 55.0,
+      "decision": "PASS",
+      "reason": "Scout < 30，不浪費安全檢查額度"
+    },
+    {
+      "chain": "SOL",
+      "symbol": "testicle",
+      "mint": "4TyZGqRLG3VcHTGMcLBoPUmqYitMVojXinAmkL8xpump",
+      "price": 0.0004196798068412347,
+      "liquidity_usd": 133624,
+      "scout": 27.0,
+      "whale_uncapped": -0.8,
+      "whale_capped10": -0.8,
+      "total_uncapped": 26.2,
+      "total_capped10": 26.2,
+      "pair_url": "https://www.geckoterminal.com/solana/pools/E616WShkSjxnyToCExYLhNWxyYraFqs1RTQz1gZ9ZDUk",
+      "threshold": 55.0,
+      "decision": "PASS",
+      "reason": "Scout < 30，不浪費安全檢查額度"
+    },
+    {
+      "chain": "SOL",
+      "symbol": "CLANKER",
+      "mint": "jnBQ9iMRbJDWWTTXQYGy6tsDMb3pqkrvtnC8xMjSRAY",
+      "price": 0.0008593278510903664,
+      "liquidity_usd": 61267,
+      "scout": 14.4,
+      "whale_uncapped": 0.0,
+      "whale_capped10": 0.0,
+      "total_uncapped": 14.4,
+      "total_capped10": 14.4,
+      "pair_url": "https://www.geckoterminal.com/solana/pools/F1r3oqnaeTEAqgRrsyyZEnhexf8nQWtQhyhKwgdMpHNe",
+      "threshold": 55.0,
+      "decision": "PASS",
+      "reason": "Scout < 30，不浪費安全檢查額度"
+    },
+    {
+      "chain": "SOL",
+      "symbol": "JOB",
+      "mint": "9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump",
+      "price": 0.0012013419162436084,
+      "liquidity_usd": 143672,
+      "scout": 12.6,
+      "whale_uncapped": 0.3,
+      "whale_capped10": 0.3,
+      "total_uncapped": 12.9,
+      "total_capped10": 12.9,
+      "pair_url": "https://www.geckoterminal.com/solana/pools/HAUVBmNthCFmG9SRXMvZ1GAXNpU955hkPdSAsC2cx4C8",
+      "threshold": 55.0,
+      "decision": "PASS",
+      "reason": "Scout < 30，不浪費安全檢查額度"
+    },
+    {
+      "chain": "SOL",
+      "symbol": "CARDS",
+      "mint": "CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp",
+      "price": 0.14700498228428568,
+      "liquidity_usd": 2633971,
+      "scout": 11.6,
+      "whale_uncapped": 0.0,
+      "whale_capped10": 0.0,
+      "total_uncapped": 11.6,
+      "total_capped10": 11.6,
+      "pair_url": "https://www.geckoterminal.com/solana/pools/HnhpJPJgBG2KwniMTNW8cVBHvk1hFog3RC3kjnyc23tD",
+      "threshold": 55.0,
+      "decision": "PASS",
+      "reason": "Scout < 30，不浪費安全檢查額度"
+    },
+    {
+      "chain": "SOL",
+      "symbol": "ACT",
+      "mint": "GJAFwWjJ3vnTsrQVabjBVK2TYB1YtRCQXRDfDgUnpump",
+      "price": 0.00706498448784498,
+      "liquidity_usd": 933205,
+      "scout": 10.8,
+      "whale_uncapped": 0.0,
+      "whale_capped10": 0.0,
+      "total_uncapped": 10.8,
+      "total_capped10": 10.8,
+      "pair_url": "https://www.geckoterminal.com/solana/pools/B4PHSkL6CeZbxVqm1aUPQuVpc5ERFcaZj7u9dhtphmVX",
+      "threshold": 55.0,
+      "decision": "PASS",
+      "reason": "Scout < 30，不浪費安全檢查額度"
+    },
+    {
+      "chain": "SOL",
+      "symbol": "mihao",
+      "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump",
+      "price": 0.004181855640941507,
+      "liquidity_usd": 249864,
+      "scout": 10.5,
+      "whale_uncapped": 0.0,
+      "whale_capped10": 0.0,
+      "total_uncapped": 10.5,
+      "total_capped10": 10.5,
+      "pair_url": "https://www.geckoterminal.com/solana/pools/Ho1aSG6WGH1FfXdEHrK2f4Ggt1Hoxo9s5jcLMDqeyeBz",
+      "threshold": 55.0,
+      "decision": "PASS",
+      "reason": "Scout < 30，不浪費安全檢查額度"
+    },
+    {
+      "chain": "SOL",
+      "symbol": "Punch",
+      "mint": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+      "price": 0.0006669192635380881,
+      "liquidity_usd": 186251,
+      "scout": 10.5,
+      "whale_uncapped": -0.5,
+      "whale_capped10": -0.5,
+      "total_uncapped": 10.0,
+      "total_capped10": 10.0,
+      "pair_url": "https://www.geckoterminal.com/solana/pools/A6KHMiFzn9AM7VKBtVP4fZNY9bCo2jP63R9dphaW1vrq",
+      "threshold": 55.0,
+      "decision": "PASS",
+      "reason": "Scout < 30，不浪費安全檢查額度"
+    },
+    {
+      "chain": "SOL",
+      "symbol": "WETH",
+      "mint": "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs",
+      "price": 1468.6890427007434,
+      "liquidity_usd": 3128611,
+      "scout": 10.3,
+      "whale_uncapped": -0.0,
+      "whale_capped10": -0.0,
+      "total_uncapped": 10.3,
+      "total_capped10": 10.3,
+      "pair_url": "https://www.geckoterminal.com/solana/pools/HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+      "threshold": 55.0,
+      "decision": "PASS",
+      "reason": "Scout < 30，不浪費安全檢查額度"
+    },
+    {
+      "chain": "SOL",
+      "symbol": "CLAUDIA",
+      "mint": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+      "price": 0.009464475092053323,
+      "liquidity_usd": 458570,
+      "scout": 10.2,
+      "whale_uncapped": 0.1,
+      "whale_capped10": 0.1,
+      "total_uncapped": 10.3,
+      "total_capped10": 10.3,
+      "pair_url": "https://www.geckoterminal.com/solana/pools/Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr",
+      "threshold": 55.0,
+      "decision": "PASS",
+      "reason": "Scout < 30，不浪費安全檢查額度"
+    }
+  ],
+  "safety_cache": {
+    "SOL:6tnF34oy1V414TLG5ESR7k1JpfVVgtUe2BgCVFh2rKgR": {
+      "epoch": 1797956195.864881,
+      "reasons": [],
+      "facts": {
+        "top10_pct": 22.04,
+        "lp_locked_pct": 91.1,
+        "rugcheck_score": 1
+      }
+    },
+    "SOL:9Dhqtqn6CbMobNBcEZVDD6MUNJjsxdx4RNrtKWAUSoLC": {
+      "epoch": 1797956199.870222,
+      "reasons": [
+        "LP locked 43% < 50%"
+      ],
+      "facts": {
+        "top10_pct": 21.0,
+        "lp_locked_pct": 43.24,
+        "rugcheck_score": 1
+      }
+    },
+    "SOL:FmfvfVzs34gWQgCQ2w4qdP8ZBX9JvS3fPFJawJJJ6Ler": {
+      "epoch": 1797956202.9692965,
+      "reasons": [
+        "LP locked 48% < 50%"
+      ],
+      "facts": {
+        "top10_pct": 20.65,
+        "lp_locked_pct": 48.38,
+        "rugcheck_score": 1
+      }
+    },
+    "SOL:9MX6LvQ3QSc7e7k1jNGg7xVzmhjoqTWTVVVndUNjpump": {
+      "epoch": 1797956205.3119686,
+      "reasons": [
+        "LP locked 0% < 50%",
+        "rugcheck score 51 > 30.0"
+      ],
+      "facts": {
+        "top10_pct": 44.79,
+        "lp_locked_pct": 0.0,
+        "rugcheck_score": 51
+      }
+    },
+    "SOL:47qrS2LT6Xf5EhXxxCTphJzudjp3fYzMkCAut4UApump": {
+      "epoch": 1797956208.6684575,
+      "reasons": [],
+      "facts": {
+        "top10_pct": 9.04,
+        "lp_locked_pct": 100.0,
+        "rugcheck_score": 1
+      }
+    }
+  },
+  "updated_at": "2026-12-22T16:16:48.668457+00:00",
+  "cycle": 3,
+  "last_cycle": {
+    "mode": "auto",
+    "watchlist": [],
+    "discovered": 78,
+    "candidates": 15,
+    "safety_checks": 5,
+    "errors": [
+      "geckoterminal eth: https://api.geckoterminal.com/api/v2/networks/eth/trending_pools?page=2"
+    ]
+  }
+}
