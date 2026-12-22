@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+output/live_state.json
+output/live_journal.csv
+output/live_dashboard.html
