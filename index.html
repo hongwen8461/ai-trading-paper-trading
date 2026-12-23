@@ -22,6 +22,8 @@ th{color:#93a7c4;font-weight:600}.scroll{overflow-x:auto}
 .warn{background:#2a2113;border:1px solid #6b5518;border-radius:14px;padding:16px;line-height:1.7;color:#f2d492;margin-top:28px}
 a{color:#5cc8ff}code{background:#1c2a47;padding:2px 6px;border-radius:6px}
 #updated{color:#2ee6a8;font-size:14px}
+button,select,input{background:#1c2a47;color:#e6edf7;border:1px solid #33507f;border-radius:8px;padding:8px 12px;font-size:14px}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:wait}
 </style>
 </head>
 <body>
@@ -29,14 +31,20 @@ a{color:#5cc8ff}code{background:#1c2a47;padding:2px 6px;border-radius:6px}
 <h1>AI 多智能體交易模擬盤</h1>
 <p class="sub">Python 期末報告作品。核心原則：<b>規則負責交易，AI 負責分析；風控是 veto 否決制，不是投票制。</b><br>
 全程純模擬（Paper Trading）：不接錢包、無私鑰、不下真單，先用模擬驗證，再談真實資金。<br>
-<span id="updated">載入最新狀態中…</span>（GitHub Actions 每 5 分鐘自動掃描並更新本頁資料）</p>
+<span id="updated">載入中…</span>（純前端版：瀏覽器直接抓即時資料運算，開著頁面每 5 分鐘自動跑一輪，不需要後端）</p>
 
 <div class="flow">Scout 掃描 → 安全檢查（RugCheck / GoPlus / Solana RPC）→ Whale 加減分 → <b>Risk 否決與倉位</b> → 模擬進場 → Exit 停損／分批止盈／移動停利 → Journal 日誌</div>
 
 <h2>A/B 對照：原版 vs 對照版</h2>
 <p class="sub">兩個帳戶看<b>同一份候選名單、同一份安全檢查結果</b>，唯一差異是 Whale 加分上限（原版 +20／對照版 +10），
-這樣績效差距才能歸因於封頂本身。每筆候選同時記錄未封頂與封頂雙分數。</p>
+這樣績效差距才能歸因於封頂本身。每筆候選同時記錄未封頂與封頂雙分數。<br>
+注意：帳戶狀態存在你這台裝置的瀏覽器裡，每個人掃進來都是自己的一份新帳戶，關掉頁面就停止運算。</p>
 <div class="cards" id="accounts"></div>
+<p style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+<button id="run-now" type="button">立即跑一輪</button>
+<button id="reset" type="button">重置兩個帳戶（各 $1,000）</button>
+</p>
+<p class="muted" id="run-note"></p>
 
 <h2>選幣模式</h2>
 <div class="card">
@@ -49,14 +57,7 @@ a{color:#5cc8ff}code{background:#1c2a47;padding:2px 6px;border-radius:6px}
     <button id="wl-add" type="button">加入清單</button>
   </div>
   <ul id="wl-list" class="muted"></ul>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-    <button id="wl-save" type="button">儲存設定</button>
-    <button id="wl-run" type="button">立即跑一輪（本機）</button>
-    <button id="wl-download" type="button">下載 settings.json</button>
-  </div>
-  <p class="muted" id="wl-note">本機用「點我啟動」開啟時，儲存後立即生效。
-  GitHub Pages 上網頁不能寫回 repo：請下載 settings.json，上傳覆蓋 repo 的 data/settings.json，Actions 下一輪（5 分鐘內）就會照新設定跑；
-  或在 Actions 分頁 Run workflow 時填 mode 與 tokens，只跑那一輪。</p>
+  <p class="muted">設定存在這台裝置的瀏覽器，改完按「立即跑一輪」馬上看結果。ETH 鏈安全檢查（GoPlus）不開放瀏覽器直接連線，純前端版 ETH 代幣會依 fail-closed 原則被擋下；SOL 鏈與主流幣不受影響。</p>
 </div>
 
 <h2>目前持倉</h2>
@@ -77,75 +78,532 @@ a{color:#5cc8ff}code{background:#1c2a47;padding:2px 6px;border-radius:6px}
 <p class="muted" id="closed-empty"></p>
 
 <h2>怎麼跑</h2>
-<p class="sub"><code>python3 engine.py</code> 跑一輪雙帳戶模擬（狀態寫入 <code>data/state.json</code>）<br>
-<code>python3 app.py</code> 合成市場 demo　<code>python3 live.py --once</code> 單帳戶即時模擬<br>
-只用 Python 標準函式庫。參數：進場門檻 55 分、停損 -18%、TP1 +35% 分批、單檔 ≤8% 權益、最多 3 檔、平倉後冷卻 1 小時；
-安全資料缺失或 API 失敗一律擋下（fail-closed）。</p>
-<p><a href="output/dashboard.html">看 demo 儀表板（合成市場，非真實績效）→</a></p>
+<p class="sub">這一頁就是全部：打開網頁，瀏覽器直接連 GeckoTerminal、DexScreener、RugCheck、Solana RPC、Coinbase 抓即時資料，
+在你的裝置上跑完掃描、安全檢查、評分與模擬進出場，狀態存在瀏覽器 localStorage。沒有後端伺服器，也不用等排程。<br>
+參數：鏈上代幣進場門檻 55 分、停損 -18%、TP1 +35% 分批、單檔 ≤8% 權益、最多 3 檔、平倉後冷卻 1 小時；
+主流幣門檻 35 分、停損 -4%、TP +6%/+12%。安全資料缺失或 API 失敗一律擋下（fail-closed）。</p>
 
 <div class="warn">⚠️ 這是模擬盤，樣本累積中，數字不能證明策略能獲利，也不是投資建議。
-GitHub Actions 版出場檢查每 5 分鐘一次（沒有每 1 分鐘監控），模擬成交未包含真實 MEV、優先費與極端行情賣不掉的情況。</div>
+出場檢查在頁面開著時每 5 分鐘一次，模擬成交未包含真實 MEV、優先費與極端行情賣不掉的情況。</div>
 </main>
 <script>
+"use strict";
+/* 純前端版引擎：由 Python 版 engine.py / app.py / live.py 逐項移植，
+   參數與決策邏輯相同。差異：狀態存 localStorage（每台裝置各自一份），
+   GoPlus 不開放瀏覽器連線，ETH 代幣 fail-closed 擋下。 */
+const CFG={initial_capital:1000,max_position_pct:0.08,max_concurrent:3,
+  max_session_loss_pct:0.05,stop_loss_pct:-0.18,take_profit_1_pct:0.35,
+  take_profit_2_pct:0.80,trailing_stop_pct:0.22,fee_pct:0.0025,
+  min_liquidity_usd:30000,max_top10_holder_pct:0.45,min_lp_locked_pct:0.50,
+  min_scout_score:55,max_rugcheck_score:30,max_hold_minutes:360};
+const ENTRY_SCORE=55,MAX_CANDIDATES=15,MAX_SAFETY_CHECKS=10,COOLDOWN_SEC=3600;
+const ACCOUNTS={original:{label:"鏈上代幣模擬盤（原版）",whale_cap:20},
+                control:{label:"鏈上代幣模擬盤（對照版）",whale_cap:10}};
+const COIN_PARAMS={entry_score:35,stop_pct:-0.04,tp1_pct:0.06,tp2_pct:0.12,
+  trailing_pct:0.03,max_hold_minutes:1440};
+const TOKEN_PARAMS={entry_score:ENTRY_SCORE,stop_pct:CFG.stop_loss_pct,
+  tp1_pct:CFG.take_profit_1_pct,tp2_pct:CFG.take_profit_2_pct,
+  trailing_pct:CFG.trailing_stop_pct,max_hold_minutes:CFG.max_hold_minutes};
+const SOLANA_RPCS=["https://solana-rpc.publicnode.com","https://api.mainnet-beta.solana.com"];
+const STATE_KEY="aiPaperStateV1",SETTINGS_KEY="aiPaperSettingsV1";
+
+const fnum=(v,d=0)=>{const n=parseFloat(v);return Number.isFinite(n)?n:d;};
+const round=(v,n=1)=>{const p=10**n;return Math.round(v*p)/p;};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const nowIso=()=>new Date().toISOString();
+const cappedWhale=(w,cap)=>round(Math.max(-20,Math.min(cap,w)),1);
 const fmt$=v=>"$"+Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtP=v=>v>=0.01?Number(v).toFixed(4):Number(v).toPrecision(3);
 const chainTag=c=>c==="COIN"?"主流幣":c+" 鏈";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function load(){
+
+async function httpJson(url,opts={},timeout=30000){
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),timeout);
   try{
-    const r=await fetch("data/state.json?ts="+Date.now(),{cache:"no-store"});
-    if(!r.ok) throw new Error(r.status);
-    const s=await r.json();
-    const t=new Date(s.updated_at);
-    document.getElementById("updated").textContent=
-      "最後更新："+t.toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false})+"（台北時間）・第 "+s.cycle+" 輪";
-    const order=["original","control"];
-    document.getElementById("accounts").innerHTML=order.map(k=>{
-      const a=s.accounts[k],st=a.stats||{};
-      const cls=st.total_pnl>=0?"pos":"neg";
-      return `<div class="card"><h3>${esc(st.label||k)}</h3>
-        <div class="cap">Whale 加分上限 +${st.whale_cap}・起始 ${fmt$(a.initial_capital)}</div>
-        <div class="eq">${fmt$(st.equity??a.cash)}</div>
-        <div class="${cls}">${st.total_pnl>=0?"+":""}${fmt$(st.total_pnl??0)}（${st.total_pnl_pct??0}%）</div>
-        <p class="muted">現金 ${fmt$(st.cash??a.cash)}・持倉 ${st.open_positions??0} 檔・已平倉 ${st.closed_trades??0} 筆${st.win_rate_pct!=null?"・勝率 "+st.win_rate_pct+"%":""}</p></div>`;
-    }).join("");
-    const posRows=[],closedRows=[];
-    for(const k of order){
-      const a=s.accounts[k],label=(a.stats||{}).label||k;
-      for(const p of Object.values(a.positions||{})){
-        const ret=p.last_price?((p.last_price/p.entry_price-1)*100):0;
-        posRows.push(`<tr><td>${esc(label)}</td><td><span class="tag">${esc(chainTag(p.chain))}</span> ${esc(p.symbol)}</td>
-          <td>${fmtP(p.entry_price)}</td><td>${fmtP(p.last_price||p.entry_price)}</td>
-          <td class="${ret>=0?"pos":"neg"}">${ret>=0?"+":""}${ret.toFixed(1)}%</td>
-          <td>${fmt$(p.cost_usd)}</td>
-          <td>Scout ${p.entry_scout}・Whale ${p.entry_whale_uncapped>0?"+":""}${p.entry_whale_uncapped}（封頂 ${p.entry_whale_capped10>0?"+":""}${p.entry_whale_capped10}）</td></tr>`);
+    const r=await fetch(url,{...opts,signal:ctl.signal});
+    if(r.status===429)throw new Error("rate-limited");
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return await r.json();
+  }finally{clearTimeout(t);}
+}
+
+/* ---- 評分與風控（app.py 移植） ---- */
+function scoutScore(t){
+  const mom=Math.max(-30,Math.min(40,t.momentum_5m*200));
+  const vol=Math.max(0,Math.min(35,(t.volume_5m_usd/Math.max(t.liquidity_usd,1))*70));
+  const fresh=t.age_minutes<120?15:(t.age_minutes<1440?8:0);
+  const liq=t.liquidity_usd>=100000?10:(t.liquidity_usd>=30000?5:0);
+  return round(Math.max(0,Math.min(100,mom+vol+fresh+liq)),1);
+}
+function whaleScore(t){
+  if(t.liquidity_usd<=0)return -20;
+  return round(Math.max(-20,Math.min(20,(t.whale_net_usd/t.liquidity_usd)*100)),1);
+}
+function rugCheck(t){
+  const r=[];
+  if(t.mint_authority)r.push("mint authority not renounced");
+  if(t.freeze_authority)r.push("freeze authority enabled");
+  if(t.liquidity_usd<CFG.min_liquidity_usd)r.push(`liquidity $${Math.round(t.liquidity_usd).toLocaleString()} < $${CFG.min_liquidity_usd.toLocaleString()}`);
+  if(t.top10_holder_pct>CFG.max_top10_holder_pct)r.push(`top10 holders ${Math.round(t.top10_holder_pct*100)}% > 45%`);
+  if(t.lp_locked_pct<CFG.min_lp_locked_pct)r.push(`LP locked ${Math.round(t.lp_locked_pct*100)}% < 50%`);
+  return r;
+}
+function riskDecision(t,threshold,equity,openCount,dayPnlPct,score){
+  if(dayPnlPct<=-CFG.max_session_loss_pct)return[false,0,"session loss limit hit"];
+  if(openCount>=CFG.max_concurrent)return[false,0,"max concurrent positions"];
+  if(score<threshold)return[false,0,`score ${score} < ${threshold}`];
+  if(t.momentum_5m>0.60)return[false,0,"already +60% in 5m — no chasing"];
+  let sizePct=CFG.max_position_pct*(0.5+0.5*Math.min(score,100)/100);
+  if(t.top10_holder_pct>0.30)sizePct*=0.6;
+  if(t.liquidity_usd<60000)sizePct*=0.6;
+  const size=Math.min(equity*sizePct,t.liquidity_usd*0.01);
+  if(size<10)return[false,0,"position too small"];
+  return[true,round(size,2),"ok"];
+}
+const slippagePct=(size,liq)=>Math.min(0.08,(size/Math.max(liq,1))*0.5);
+function mainstreamScore(mom5,mom1h,volRatio){
+  return round(Math.max(0,Math.min(50,mom1h*2500))
+    +Math.max(0,Math.min(30,mom5*3000))
+    +Math.max(0,Math.min(20,(volRatio-0.5)*20)),1);
+}
+
+/* ---- 資料抓取（live.py / engine.py 移植） ---- */
+function geckoToken(pool,chain){
+  const a=pool.attributes||{};
+  const rel=(((pool.relationships||{}).base_token||{}).data)||{};
+  let mint=String(rel.id||"").replace(chain==="SOL"?"solana_":"eth_","");
+  if(chain==="ETH")mint=mint.toLowerCase();
+  const price=fnum(a.base_token_price_usd);
+  if(!mint||price<=0||(chain==="ETH"&&!mint.startsWith("0x")))return null;
+  const vol=a.volume_usd||{},chg=a.price_change_percentage||{};
+  const txns=(a.transactions||{}).m5||{};
+  const buys=fnum(txns.buys),sells=fnum(txns.sells);
+  const vol5=fnum(vol.m5)||fnum(vol.h1)/12;
+  const whale=(buys+sells)>0?vol5*(buys-sells)/(buys+sells):0;
+  let age=9999;
+  if(a.pool_created_at)age=Math.max(0,(Date.now()-Date.parse(a.pool_created_at))/60000);
+  const name=(String(a.name||"?").split("/")[0].trim()||"?").slice(0,16);
+  return{symbol:name,price,liquidity_usd:fnum(a.reserve_in_usd),volume_5m_usd:vol5,
+    momentum_5m:fnum(chg.m5)/100,top10_holder_pct:1,lp_locked_pct:0,
+    mint_authority:true,freeze_authority:true,whale_net_usd:whale,age_minutes:age,
+    mint,pair_url:`https://www.geckoterminal.com/${chain==="SOL"?"solana":"eth"}/pools/${a.address||""}`};
+}
+async function discoverGecko(chain){
+  const net=chain==="SOL"?"solana":"eth",out={};
+  for(const kind of(chain==="SOL"?["new_pools","trending_pools"]:["trending_pools","new_pools"])){
+    for(let page=1;page<=2;page++){
+      const data=await httpJson(`https://api.geckoterminal.com/api/v2/networks/${net}/${kind}?page=${page}`);
+      for(const pool of data.data||[]){
+        const tok=geckoToken(pool,chain);
+        if(tok&&(!out[tok.mint]||tok.liquidity_usd>out[tok.mint].liquidity_usd))out[tok.mint]=tok;
       }
-      for(const t of (a.closed_trades||[]).slice(-20).reverse()){
-        closedRows.push({time:t.exit_time,html:`<tr><td>${esc(label)}</td>
-          <td><span class="tag">${esc(chainTag(t.chain))}</span> ${esc(t.symbol)}</td>
-          <td>${new Date(t.exit_time).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false})}</td>
-          <td class="${t.realized_pnl>=0?"pos":"neg"}">${t.realized_pnl>=0?"+":""}${fmt$(t.realized_pnl)}</td>
-          <td>${esc(t.reason)}</td></tr>`});
-      }
+      await sleep(300);
     }
-    document.querySelector("#positions tbody").innerHTML=posRows.join("");
-    document.getElementById("positions-empty").textContent=posRows.length?"":"目前兩個帳戶都空倉，等待符合門檻的候選。";
-    document.querySelector("#closed tbody").innerHTML=
-      closedRows.sort((a,b)=>b.time.localeCompare(a.time)).slice(0,20).map(r=>r.html).join("");
-    document.getElementById("closed-empty").textContent=closedRows.length?"":"尚無已平倉交易。";
-    document.querySelector("#decisions tbody").innerHTML=(s.decisions||[]).map(d=>`<tr>
-      <td><span class="tag">${esc(chainTag(d.chain))}</span> ${esc(d.symbol)}</td><td>${d.scout}</td>
-      <td>${d.whale_uncapped>0?"+":""}${d.whale_uncapped}</td><td>${d.whale_capped10>0?"+":""}${d.whale_capped10}</td>
-      <td>${d.total_uncapped}</td><td>${d.total_capped10}</td>
-      <td>${esc(d.decision)}</td><td class="muted">${esc(d.reason)}</td></tr>`).join("");
-  }catch(e){
-    document.getElementById("updated").textContent="尚未有狀態資料：等 GitHub Actions 跑完第一輪（或手動 Run workflow）後自動出現。";
+  }
+  return Object.values(out);
+}
+function dexToken(p){
+  const base=p.baseToken||{},mint=base.address||"",price=fnum(p.priceUsd);
+  if(!mint||price<=0)return null;
+  const txns=(p.txns||{}).m5||{},buys=fnum(txns.buys),sells=fnum(txns.sells);
+  const vol5=fnum((p.volume||{}).m5);
+  let age=9999;
+  if(p.pairCreatedAt)age=Math.max(0,(Date.now()-fnum(p.pairCreatedAt))/60000);
+  return{symbol:String(base.symbol||"?").slice(0,16),price,
+    liquidity_usd:fnum((p.liquidity||{}).usd),volume_5m_usd:vol5,
+    momentum_5m:fnum((p.priceChange||{}).m5)/100,top10_holder_pct:1,lp_locked_pct:0,
+    mint_authority:true,freeze_authority:true,
+    whale_net_usd:(buys+sells)>0?vol5*(buys-sells)/(buys+sells):0,
+    age_minutes:age,mint,pair_url:p.url||""};
+}
+async function fetchDex(chain,mints){
+  const net=chain==="SOL"?"solana":"ethereum",out={};
+  for(let i=0;i<mints.length;i+=30){
+    const batch=mints.slice(i,i+30).join(",");
+    const data=await httpJson(`https://api.dexscreener.com/tokens/v1/${net}/${batch}`,{},30000);
+    const pairs=Array.isArray(data)?data:(data.pairs||[]);
+    for(const p of pairs){
+      const tok=dexToken(p);if(!tok)continue;
+      if(chain==="ETH")tok.mint=tok.mint.toLowerCase();
+      if(!out[tok.mint]||tok.liquidity_usd>out[tok.mint].liquidity_usd)out[tok.mint]=tok;
+    }
+  }
+  return out;
+}
+async function fetchCoin(symbol){
+  symbol=symbol.toUpperCase();
+  const ticker=await httpJson(`https://api.exchange.coinbase.com/products/${symbol}-USD/ticker`);
+  const price=fnum(ticker.price);
+  const candles=await httpJson(`https://api.exchange.coinbase.com/products/${symbol}-USD/candles?granularity=300`);
+  if(price<=0||!Array.isArray(candles)||candles.length<13)throw new Error(`Coinbase ${symbol}-USD 行情不足`);
+  const closeNow=fnum(candles[0][4])||price,close5=fnum(candles[1][4]),close1h=fnum(candles[12][4]);
+  const volNow=fnum(candles[0][5])*price;
+  const volAvg=(candles.slice(1,13).reduce((s,c)=>s+fnum(c[5]),0)/12)*price;
+  return{symbol,price,liquidity_usd:10000000,volume_5m_usd:volNow,
+    momentum_5m:close5>0?closeNow/close5-1:0,mom_1h:close1h>0?closeNow/close1h-1:0,
+    vol_ratio:volAvg>0?volNow/volAvg:1,top10_holder_pct:0,lp_locked_pct:1,
+    mint_authority:false,freeze_authority:false,whale_net_usd:0,age_minutes:9999,
+    mint:symbol,pair_url:`https://www.coinbase.com/price/${symbol.toLowerCase()}`};
+}
+async function fetchPrices(keys){
+  const prices={};
+  const sol=keys.filter(k=>k.startsWith("SOL:")).map(k=>k.slice(4));
+  const eth=keys.filter(k=>k.startsWith("ETH:")).map(k=>k.slice(4));
+  for(const key of keys)if(key.startsWith("COIN:"))prices[key]=await fetchCoin(key.slice(5));
+  if(sol.length){const m=await fetchDex("SOL",sol);for(const mint in m)prices["SOL:"+mint]=m[mint];}
+  if(eth.length){const m=await fetchDex("ETH",eth);for(const mint in m)prices["ETH:"+mint]=m[mint];}
+  return prices;
+}
+
+/* ---- 安全檢查 ---- */
+async function rpcAuthorities(mint){
+  let lastErr=null;
+  for(const ep of SOLANA_RPCS){
+    try{
+      const data=await httpJson(ep,{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getAccountInfo",
+          params:[mint,{encoding:"base64"}]})});
+      if(data.error)throw new Error("RPC error");
+      const value=(data.result||{}).value;
+      if(!value)throw new Error("mint account not found");
+      const raw=atob(value.data[0]);
+      if(raw.length<82)throw new Error("mint account too short");
+      const u32=o=>raw.charCodeAt(o)|(raw.charCodeAt(o+1)<<8)|(raw.charCodeAt(o+2)<<16)|(raw.charCodeAt(o+3)<<24);
+      return[u32(0)!==0,u32(46)!==0];
+    }catch(e){lastErr=e;}
+  }
+  throw new Error("all RPC endpoints failed: "+(lastErr&&lastErr.message));
+}
+async function checkSol(tok){
+  const full=await httpJson(`https://api.rugcheck.xyz/v1/tokens/${tok.mint}/report`);
+  await sleep(350);
+  const summary=await httpJson(`https://api.rugcheck.xyz/v1/tokens/${tok.mint}/report/summary`);
+  const tokenInfo=full.token||{},missing=[];
+  if("mintAuthority" in tokenInfo)tok.mint_authority=!!tokenInfo.mintAuthority;else missing.push("mintAuthority");
+  if("freezeAuthority" in tokenInfo)tok.freeze_authority=!!tokenInfo.freezeAuthority;else missing.push("freezeAuthority");
+  const holders=full.topHolders||[];let top10Pct=null;
+  if(holders.length){
+    const poolAccounts=new Set();
+    for(const m of full.markets||[]){if(m.liquidityA)poolAccounts.add(m.liquidityA);if(m.liquidityB)poolAccounts.add(m.liquidityB);}
+    const real=holders.filter(h=>!poolAccounts.has(h.address));
+    const pcts=real.slice(0,10).map(h=>fnum(h.pct));
+    tok.top10_holder_pct=pcts.length?Math.min(1,pcts.reduce((a,b)=>a+b,0)/100):1;
+    top10Pct=round(tok.top10_holder_pct*100,2);
+  }else missing.push("topHolders");
+  let lpPct=null;
+  if("lpLockedPct" in summary){
+    tok.lp_locked_pct=Math.max(0,Math.min(1,fnum(summary.lpLockedPct)/100));
+    lpPct=round(tok.lp_locked_pct*100,2);
+  }else missing.push("lpLockedPct");
+  const reasons=rugCheck(tok);
+  if(missing.length)reasons.push("missing data: "+missing.join(","));
+  const scoreNorm=summary.score_normalised;
+  if(scoreNorm==null||fnum(scoreNorm,999)>CFG.max_rugcheck_score)
+    reasons.push(`rugcheck score ${scoreNorm} > ${CFG.max_rugcheck_score}`);
+  if(!reasons.length){
+    const[mAuth,fAuth]=await rpcAuthorities(tok.mint);
+    if(mAuth!==tok.mint_authority||fAuth!==tok.freeze_authority)reasons.push("RPC authority mismatch vs RugCheck");
+    if(mAuth)reasons.push("RPC: mint authority present");
+    if(fAuth)reasons.push("RPC: freeze authority present");
+  }
+  return[reasons,{top10_pct:top10Pct,lp_locked_pct:lpPct,rugcheck_score:scoreNorm}];
+}
+async function checkEth(tok){
+  /* GoPlus 不開放瀏覽器跨域連線，fetch 會失敗 → fail-closed 擋下（與 Python 版原則一致）。 */
+  const data=await httpJson(`https://api.gopluslabs.io/api/v1/token_security/1?contract_addresses=${tok.mint}`);
+  const result=(data.result||{})[tok.mint];
+  if(!result)return[["GoPlus: no data — fail-closed"],{}];
+  const reasons=[];
+  for(const[field,label]of[["is_honeypot","honeypot"],["is_mintable","mintable"],
+      ["hidden_owner","hidden_owner"],["owner_change_balance","owner_change_balance"]]){
+    const v=result[field];
+    if(v==null||v==="")reasons.push(`GoPlus missing ${field} — fail-closed`);
+    else if(String(v)==="1")reasons.push("GoPlus: "+label);
+  }
+  for(const f of["buy_tax","sell_tax"]){
+    const tax=result[f];
+    if(tax==null||tax==="")reasons.push(`GoPlus missing ${f} — fail-closed`);
+    else if(fnum(tax)>0.10)reasons.push(`GoPlus: ${f} ${Math.round(fnum(tax)*100)}% > 10%`);
+  }
+  const holders=result.holders||[];let top10=null;
+  if(holders.length){
+    top10=round(holders.slice(0,10).reduce((s,h)=>s+fnum(h.percent),0)*100,2);
+    tok.top10_holder_pct=Math.min(1,top10/100);
+    if(tok.top10_holder_pct>CFG.max_top10_holder_pct)reasons.push(`top10 holders ${top10}% > 45%`);
+  }else reasons.push("GoPlus missing holders — fail-closed");
+  tok.mint_authority=String(result.is_mintable)==="1";
+  tok.freeze_authority=false;tok.lp_locked_pct=1;
+  return[reasons,{top10_pct:top10,holder_count:result.holder_count}];
+}
+
+/* ---- 狀態（localStorage） ---- */
+function freshAccount(){return{cash:1000,initial_capital:1000,positions:{},
+  closed_trades:[],equity_history:[],cooldown_until:{},day:"",day_start_equity:0,stats:{}};}
+function freshState(){return{accounts:{original:freshAccount(),control:freshAccount()},
+  decisions:[],safety_cache:{},updated_at:"",cycle:0,last_cycle:{}};}
+function loadState(){
+  try{const s=JSON.parse(localStorage.getItem(STATE_KEY));
+    if(s&&s.accounts&&s.accounts.original&&s.accounts.control)return s;}catch(e){}
+  return freshState();
+}
+function saveState(s){try{localStorage.setItem(STATE_KEY,JSON.stringify(s));}catch(e){}}
+function normalizeSettings(raw){
+  raw=(raw&&typeof raw==="object")?raw:{};
+  const mode=["auto","manual"].includes(raw.mode)?raw.mode:"auto";
+  const watchlist=[],seen=new Set();
+  for(const item of raw.watchlist||[]){
+    if(!item||typeof item!=="object")continue;
+    const chain=String(item.chain||"").toUpperCase();
+    let mint=String(item.mint||"").trim();
+    if(chain==="ETH")mint=mint.toLowerCase();
+    if(chain==="COIN"){mint=mint.toUpperCase().replace(/-USD$/,"");
+      if(!/^[A-Z0-9]{2,10}$/.test(mint))continue;}
+    if(!["SOL","ETH","COIN"].includes(chain)||!mint||seen.has(chain+":"+mint))continue;
+    seen.add(chain+":"+mint);
+    watchlist.push({chain,mint,symbol:chain==="COIN"?mint:String(item.symbol||"").slice(0,16)});
+  }
+  return{mode,watchlist:watchlist.slice(0,20)};
+}
+let settings=normalizeSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY)||"null"));
+function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch(e){}}
+function accountEquity(acc,prices){
+  let total=acc.cash;
+  for(const key in acc.positions){
+    const pos=acc.positions[key],tok=prices[key];
+    total+=tok?pos.qty*tok.price:pos.cost_usd;
+  }
+  return total;
+}
+
+/* ---- 出場 ---- */
+function sell(acc,key,tok,fraction,reason){
+  const pos=acc.positions[key];
+  const qty=pos.qty*fraction,gross=qty*tok.price;
+  const proceeds=gross*(1-slippagePct(gross,tok.liquidity_usd)-CFG.fee_pct);
+  const costPart=pos.cost_usd*fraction;
+  pos.realized_pnl=round(pos.realized_pnl+proceeds-costPart,4);
+  acc.cash+=proceeds;pos.qty-=qty;pos.cost_usd-=costPart;
+  if(fraction>=0.999||pos.qty<=1e-12){
+    acc.closed_trades.push({symbol:pos.symbol,chain:pos.chain,mint:pos.mint,
+      entry_time:pos.entry_time,exit_time:nowIso(),entry_price:pos.entry_price,
+      exit_price:tok.price,realized_pnl:round(pos.realized_pnl,2),reason,
+      entry_scout:pos.entry_scout,entry_whale_uncapped:pos.entry_whale_uncapped,
+      entry_whale_capped10:pos.entry_whale_capped10});
+    delete acc.positions[key];
+    acc.cooldown_until[key]=Date.now()/1000+COOLDOWN_SEC;
   }
 }
-load(); setInterval(load,60000);
+function runExits(acc,prices){
+  for(const key of Object.keys(acc.positions)){
+    const pos=acc.positions[key],tok=prices[key];
+    if(!tok)continue;
+    pos.last_price=tok.price;
+    pos.peak_price=Math.max(pos.peak_price,tok.price);
+    const ret=tok.price/pos.entry_price-1;
+    const heldMin=(Date.now()-Date.parse(pos.entry_time))/60000;
+    const prm=pos.params||TOKEN_PARAMS;
+    if(ret<=prm.stop_pct)sell(acc,key,tok,1,`STOP_LOSS 停損 ${Math.round(prm.stop_pct*100)}%`);
+    else if(pos.chain!=="COIN"&&tok.liquidity_usd<CFG.min_liquidity_usd*0.5)
+      sell(acc,key,tok,1,"LIQUIDITY_COLLAPSE 流動性崩落");
+    else if(!pos.tp1_done&&ret>=prm.tp1_pct){pos.tp1_done=true;
+      sell(acc,key,tok,0.5,`TP1 +${Math.round(prm.tp1_pct*100)}% 分批止盈 50%`);}
+    else if(pos.tp1_done&&!pos.tp2_done&&ret>=prm.tp2_pct){pos.tp2_done=true;
+      sell(acc,key,tok,0.5,`TP2 +${Math.round(prm.tp2_pct*100)}% 分批止盈`);}
+    else if(pos.tp1_done&&tok.price<=pos.entry_price*1.01)
+      sell(acc,key,tok,1,"BREAKEVEN_STOP 保本出場");
+    else if(pos.tp1_done&&tok.price<=pos.peak_price*(1-prm.trailing_pct))
+      sell(acc,key,tok,1,"TRAILING_STOP 移動停利");
+    else if(heldMin>=prm.max_hold_minutes)sell(acc,key,tok,1,"TIME_STOP 時間停損");
+  }
+}
 
-// ---- 選幣模式 ----
-let settings={mode:"auto",watchlist:[]};
+/* ---- 一輪 ---- */
+let running=false;
+async function runCycle(){
+  if(running)return;running=true;
+  const btn=document.getElementById("run-now");
+  btn.disabled=true;btn.textContent="跑一輪中…";
+  const note=document.getElementById("run-note");
+  try{
+    const state=loadState(),accounts=state.accounts,errors=[];
+    const today=new Date().toISOString().slice(0,10);
+    const heldKeys=[...new Set(Object.values(accounts).flatMap(a=>Object.keys(a.positions)))].sort();
+    let prices={};
+    if(heldKeys.length){
+      try{prices=await fetchPrices(heldKeys);}catch(e){errors.push("position prices: "+e.message);}
+    }
+    for(const acc of Object.values(accounts)){
+      runExits(acc,prices);
+      if(acc.day!==today){acc.day=today;acc.day_start_equity=accountEquity(acc,prices);}
+    }
+    let discovered=[];
+    if(settings.mode==="manual"){
+      const keys=settings.watchlist.map(w=>w.chain+":"+w.mint);
+      let found={};
+      try{found=await fetchPrices(keys);}catch(e){errors.push("watchlist prices: "+e.message);}
+      for(const w of settings.watchlist){
+        const tok=found[w.chain+":"+w.mint];
+        if(!tok){errors.push(`watchlist not found: ${w.chain}:${w.mint}`);continue;}
+        if(w.symbol)tok.symbol=w.symbol;
+        discovered.push([w.chain,tok]);
+      }
+    }else{
+      try{discovered.push(...(await discoverGecko("SOL")).map(t=>["SOL",t]));}
+      catch(e){errors.push("geckoterminal solana: "+e.message);}
+      try{discovered.push(...(await discoverGecko("ETH")).map(t=>["ETH",t]));}
+      catch(e){errors.push("geckoterminal eth: "+e.message);}
+    }
+    const held=new Set(Object.values(accounts).flatMap(a=>Object.keys(a.positions)));
+    const candidates=discovered
+      .filter(([chain,t])=>!held.has(chain+":"+t.mint)
+        &&(settings.mode==="manual"||t.liquidity_usd>=CFG.min_liquidity_usd))
+      .sort((a,b)=>scoutScore(b[1])-scoutScore(a[1])).slice(0,MAX_CANDIDATES);
+    const decisions=[];let checksDone=0;
+    for(const[chain,tok]of candidates){
+      const key=chain+":"+tok.mint;
+      const scout=chain==="COIN"?mainstreamScore(tok.momentum_5m,tok.mom_1h||0,tok.vol_ratio||1):scoutScore(tok);
+      const whale=chain==="COIN"?0:whaleScore(tok);
+      const threshold=chain==="COIN"?COIN_PARAMS.entry_score:ENTRY_SCORE;
+      const row={chain,symbol:tok.symbol,mint:tok.mint,price:tok.price,
+        liquidity_usd:Math.round(tok.liquidity_usd),scout,whale_uncapped:whale,
+        whale_capped10:cappedWhale(whale,10),
+        total_uncapped:round(scout+cappedWhale(whale,20),1),
+        total_capped10:round(scout+cappedWhale(whale,10),1),
+        pair_url:tok.pair_url,threshold,decision:"",reason:""};
+      if(chain!=="COIN"&&scout<30){
+        row.decision="PASS";row.reason="Scout < 30，不浪費安全檢查額度";
+        decisions.push(row);continue;
+      }
+      let reasons,facts;
+      const cached=state.safety_cache[key];
+      if(cached&&Date.now()/1000-cached.epoch<600){
+        reasons=cached.reasons;facts=cached.facts;
+        tok.top10_holder_pct=Math.min(1,fnum(facts.top10_pct,100)/100);
+        tok.lp_locked_pct=chain==="SOL"?fnum(facts.lp_locked_pct,0)/100:1;
+        tok.mint_authority=tok.freeze_authority=false;
+      }else if(checksDone>=MAX_SAFETY_CHECKS){
+        row.decision="PASS";row.reason="本輪安全檢查額度已滿，下輪再看";
+        decisions.push(row);continue;
+      }else{
+        checksDone++;
+        try{
+          if(chain==="COIN"){reasons=[];facts={source:"coinbase",mom_1h_pct:round((tok.mom_1h||0)*100,2)};}
+          else if(chain==="SOL")[reasons,facts]=await checkSol(tok);
+          else[reasons,facts]=await checkEth(tok);
+        }catch(e){
+          reasons=[e.message==="rate-limited"?"API rate-limited — fail-closed"
+            :`safety check unavailable (${e.message}) — fail-closed`];
+          facts={};
+        }
+        state.safety_cache[key]={epoch:Date.now()/1000,reasons,facts};
+      }
+      row.facts=facts;
+      if(reasons.length){
+        row.decision="BLOCKED";row.reason=reasons.join("；");
+        decisions.push(row);continue;
+      }
+      const entered=[];
+      for(const accKey in ACCOUNTS){
+        const meta=ACCOUNTS[accKey],acc=accounts[accKey];
+        if(acc.positions[key]||(acc.cooldown_until[key]||0)>Date.now()/1000)continue;
+        const total=round(scout+cappedWhale(whale,meta.whale_cap),1);
+        const equity=accountEquity(acc,prices);
+        const dayPnlPct=acc.day_start_equity?equity/acc.day_start_equity-1:0;
+        const[ok,size0]=riskDecision(tok,threshold,equity,Object.keys(acc.positions).length,dayPnlPct,total);
+        if(!ok)continue;
+        const size=Math.min(size0,acc.cash*0.95);
+        if(size<10)continue;
+        const fill=tok.price*(1+slippagePct(size,tok.liquidity_usd));
+        acc.cash-=size;
+        acc.positions[key]={chain,mint:tok.mint,symbol:tok.symbol,entry_time:nowIso(),
+          entry_price:fill,qty:size*(1-CFG.fee_pct)/fill,cost_usd:size,peak_price:fill,
+          last_price:tok.price,tp1_done:false,tp2_done:false,realized_pnl:0,
+          pair_url:tok.pair_url,entry_scout:scout,entry_whale_uncapped:whale,
+          entry_whale_capped10:cappedWhale(whale,10),entry_total:total,
+          params:chain==="COIN"?COIN_PARAMS:TOKEN_PARAMS};
+        entered.push(meta.label);
+      }
+      row.decision=entered.length?"ENTER":"PASS";
+      row.reason=entered.length?"進場："+entered.join("、"):`總分未達 ${threshold} 或風控否決`;
+      decisions.push(row);
+    }
+    state.cycle+=1;state.updated_at=nowIso();state.decisions=decisions;
+    state.last_cycle={mode:settings.mode,watchlist:settings.watchlist,
+      discovered:discovered.length,candidates:candidates.length,
+      safety_checks:checksDone,errors};
+    for(const accKey in ACCOUNTS){
+      const acc=accounts[accKey],equity=accountEquity(acc,prices);
+      const wins=acc.closed_trades.filter(t=>t.realized_pnl>0).length;
+      acc.stats={label:ACCOUNTS[accKey].label,whale_cap:ACCOUNTS[accKey].whale_cap,
+        equity:round(equity,2),cash:round(acc.cash,2),
+        total_pnl:round(equity-acc.initial_capital,2),
+        total_pnl_pct:round((equity/acc.initial_capital-1)*100,2),
+        open_positions:Object.keys(acc.positions).length,
+        closed_trades:acc.closed_trades.length,
+        win_rate_pct:acc.closed_trades.length?round(wins/acc.closed_trades.length*100,1):null};
+      acc.equity_history.push([state.updated_at,round(equity,2)]);
+      acc.equity_history=acc.equity_history.slice(-2000);
+      acc.closed_trades=acc.closed_trades.slice(-200);
+    }
+    const cacheKeys=Object.keys(state.safety_cache);
+    if(cacheKeys.length>60)
+      cacheKeys.sort((a,b)=>state.safety_cache[a].epoch-state.safety_cache[b].epoch)
+        .slice(0,cacheKeys.length-60).forEach(k=>delete state.safety_cache[k]);
+    saveState(state);render(state);
+    note.textContent=errors.length?"本輪部分資料抓取失敗（已 fail-closed 處理）："+errors.join("；"):"";
+  }catch(e){
+    note.textContent="這一輪失敗："+e.message+"（狀態未變更，5 分鐘後自動再試）";
+  }finally{
+    running=false;btn.disabled=false;btn.textContent="立即跑一輪";
+  }
+}
+
+/* ---- 畫面 ---- */
+function render(s){
+  const order=["original","control"];
+  document.getElementById("updated").textContent=s.updated_at
+    ?"最後更新："+new Date(s.updated_at).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false})
+      +"（台北時間）・第 "+s.cycle+" 輪"
+    :"尚未跑過：按「立即跑一輪」開始";
+  document.getElementById("accounts").innerHTML=order.map(k=>{
+    const a=s.accounts[k],st=a.stats||{};
+    const cls=(st.total_pnl||0)>=0?"pos":"neg";
+    return`<div class="card"><h3>${esc(st.label||ACCOUNTS[k].label)}</h3>
+      <div class="cap">Whale 加分上限 +${ACCOUNTS[k].whale_cap}・起始 ${fmt$(a.initial_capital)}</div>
+      <div class="eq">${fmt$(st.equity??a.cash)}</div>
+      <div class="${cls}">${(st.total_pnl||0)>=0?"+":""}${fmt$(st.total_pnl||0)}（${st.total_pnl_pct||0}%）</div>
+      <p class="muted">現金 ${fmt$(st.cash??a.cash)}・持倉 ${st.open_positions||0} 檔・已平倉 ${st.closed_trades||0} 筆${st.win_rate_pct!=null?"・勝率 "+st.win_rate_pct+"%":""}</p></div>`;
+  }).join("");
+  const posRows=[],closedRows=[];
+  for(const k of order){
+    const a=s.accounts[k],label=ACCOUNTS[k].label;
+    for(const p of Object.values(a.positions||{})){
+      const ret=p.last_price?(p.last_price/p.entry_price-1)*100:0;
+      posRows.push(`<tr><td>${esc(label)}</td><td><span class="tag">${esc(chainTag(p.chain))}</span> ${esc(p.symbol)}</td>
+        <td>${fmtP(p.entry_price)}</td><td>${fmtP(p.last_price||p.entry_price)}</td>
+        <td class="${ret>=0?"pos":"neg"}">${ret>=0?"+":""}${ret.toFixed(1)}%</td>
+        <td>${fmt$(p.cost_usd)}</td>
+        <td>Scout ${p.entry_scout}・Whale ${p.entry_whale_uncapped>0?"+":""}${p.entry_whale_uncapped}（封頂 ${p.entry_whale_capped10>0?"+":""}${p.entry_whale_capped10}）</td></tr>`);
+    }
+    for(const t of(a.closed_trades||[]).slice(-20).reverse()){
+      closedRows.push({time:t.exit_time,html:`<tr><td>${esc(label)}</td>
+        <td><span class="tag">${esc(chainTag(t.chain))}</span> ${esc(t.symbol)}</td>
+        <td>${new Date(t.exit_time).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false})}</td>
+        <td class="${t.realized_pnl>=0?"pos":"neg"}">${t.realized_pnl>=0?"+":""}${fmt$(t.realized_pnl)}</td>
+        <td>${esc(t.reason)}</td></tr>`});
+    }
+  }
+  document.querySelector("#positions tbody").innerHTML=posRows.join("");
+  document.getElementById("positions-empty").textContent=posRows.length?"":"目前兩個帳戶都空倉，等待符合門檻的候選。";
+  document.querySelector("#closed tbody").innerHTML=
+    closedRows.sort((a,b)=>b.time.localeCompare(a.time)).slice(0,20).map(r=>r.html).join("");
+  document.getElementById("closed-empty").textContent=closedRows.length?"":"尚無已平倉交易。";
+  document.querySelector("#decisions tbody").innerHTML=(s.decisions||[]).map(d=>`<tr>
+    <td><span class="tag">${esc(chainTag(d.chain))}</span> ${esc(d.symbol)}</td><td>${d.scout}</td>
+    <td>${d.whale_uncapped>0?"+":""}${d.whale_uncapped}</td><td>${d.whale_capped10>0?"+":""}${d.whale_capped10}</td>
+    <td>${d.total_uncapped}</td><td>${d.total_capped10}</td>
+    <td>${esc(d.decision)}</td><td class="muted">${esc(d.reason)}</td></tr>`).join("");
+}
 function renderSettings(){
   document.querySelectorAll('input[name="mode"]').forEach(r=>r.checked=r.value===settings.mode);
   document.getElementById("wl-list").innerHTML=settings.watchlist.map((w,i)=>
@@ -153,55 +611,32 @@ function renderSettings(){
      <button type="button" data-remove="${i}">移除</button></li>`).join("")
     ||"<li>清單是空的：切到「我選幣」前先加入至少一隻幣。</li>";
   document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{
-    settings.watchlist.splice(Number(b.dataset.remove),1);renderSettings();});
+    settings.watchlist.splice(Number(b.dataset.remove),1);saveSettings();renderSettings();});
 }
-async function loadSettings(){
-  for(const url of ["/api/settings","data/settings.json?ts="+Date.now()]){
-    try{const r=await fetch(url,{cache:"no-store"});if(r.ok){settings=await r.json();break;}}catch(e){}
-  }
-  renderSettings();
-}
-document.querySelectorAll('input[name="mode"]').forEach(r=>r.onchange=()=>settings.mode=r.value);
+document.querySelectorAll('input[name="mode"]').forEach(r=>r.onchange=()=>{
+  settings.mode=r.value;saveSettings();});
 document.getElementById("wl-add").onclick=()=>{
   const chain=document.getElementById("wl-chain").value;
   let mint=document.getElementById("wl-mint").value.trim();
   const symbol=document.getElementById("wl-symbol").value.trim();
-  if(!mint){alert("先貼上代幣合約地址");return;}
-  if(chain==="ETH") mint=mint.toLowerCase();
-  if(chain==="COIN") mint=mint.toUpperCase().replace(/-USD$/,"");
+  if(!mint){alert(chain==="COIN"?"先填主流幣代號，如 BTC":"先貼上代幣合約地址");return;}
+  if(chain==="ETH")mint=mint.toLowerCase();
+  if(chain==="COIN")mint=mint.toUpperCase().replace(/-USD$/,"");
   if(!settings.watchlist.some(w=>w.chain===chain&&w.mint===mint))
     settings.watchlist.push({chain,mint,symbol});
-  settings.mode="manual";
+  settings=normalizeSettings({...settings,mode:"manual"});
   document.getElementById("wl-mint").value="";document.getElementById("wl-symbol").value="";
-  renderSettings();
+  saveSettings();renderSettings();
 };
-document.getElementById("wl-save").onclick=async()=>{
-  try{
-    const r=await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(settings)});
-    if(!r.ok) throw new Error(r.status);
-    alert("已儲存，下一輪掃描照新設定跑。");
-  }catch(e){
-    alert("這裡是 GitHub Pages，網頁不能直接存回 repo。請按「下載 settings.json」，上傳覆蓋 repo 的 data/settings.json。");
-  }
+document.getElementById("run-now").onclick=runCycle;
+document.getElementById("reset").onclick=()=>{
+  if(!confirm("確定重置兩個帳戶？這台裝置上的持倉與歷史會清空，回到各 $1,000。"))return;
+  saveState(freshState());render(loadState());runCycle();
 };
-document.getElementById("wl-run").onclick=async()=>{
-  const btn=document.getElementById("wl-run");btn.disabled=true;btn.textContent="跑一輪中…";
-  try{
-    await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(settings)});
-    const r=await fetch("/api/run",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
-    if(!r.ok) throw new Error(r.status);
-    await load();alert("跑完了，畫面已更新。");
-  }catch(e){alert("本機伺服器沒開：請用「點我啟動」開啟，或等 GitHub Actions 自動跑。");}
-  btn.disabled=false;btn.textContent="立即跑一輪（本機）";
-};
-document.getElementById("wl-download").onclick=()=>{
-  const blob=new Blob([JSON.stringify(settings,null,2)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
-  a.download="settings.json";a.click();URL.revokeObjectURL(a.href);
-};
-loadSettings();
+renderSettings();
+render(loadState());
+runCycle();
+setInterval(runCycle,5*60*1000);
 </script>
 </body>
 </html>
