@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI 多智能體交易模擬盤（原版 vs 對照版）</title>
+<title>AI 多智能體交易模擬盤</title>
 <style>
 body{font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;margin:0;background:#0b1220;color:#e6edf7}
 main{max-width:960px;margin:0 auto;padding:36px 18px 64px}
@@ -35,14 +35,13 @@ button{cursor:pointer}button:disabled{opacity:.5;cursor:wait}
 
 <div class="flow">Scout 掃描 → 安全檢查（RugCheck / GoPlus / Solana RPC）→ Whale 加減分 → <b>Risk 否決與倉位</b> → 模擬進場 → Exit 停損／分批止盈／移動停利 → Journal 日誌</div>
 
-<h2>A/B 對照：原版 vs 對照版</h2>
-<p class="sub">兩個帳戶看<b>同一份候選名單、同一份安全檢查結果</b>，唯一差異是 Whale 加分上限（原版 +20／對照版 +10），
-這樣績效差距才能歸因於封頂本身。每筆候選同時記錄未封頂與封頂雙分數。<br>
+<h2>模擬帳戶</h2>
+<p class="sub">起始資金 $1,000，Whale 加分上限 +20。<br>
 注意：帳戶狀態存在你這台裝置的瀏覽器裡，每個人掃進來都是自己的一份新帳戶，關掉頁面就停止運算。</p>
 <div class="cards" id="accounts"></div>
 <p style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
 <button id="run-now" type="button">立即跑一輪</button>
-<button id="reset" type="button">重置兩個帳戶（各 $1,000）</button>
+<button id="reset" type="button">重置帳戶（$1,000）</button>
 </p>
 <p class="muted" id="run-note"></p>
 
@@ -66,9 +65,9 @@ button{cursor:pointer}button:disabled{opacity:.5;cursor:wait}
 </tr></thead><tbody></tbody></table></div>
 <p class="muted" id="positions-empty"></p>
 
-<h2>最近一輪候選決策（雙分數）</h2>
+<h2>最近一輪候選決策</h2>
 <div class="scroll"><table id="decisions"><thead><tr>
-<th>代幣</th><th>Scout</th><th>Whale 未封頂</th><th>Whale 封頂+10</th><th>總分（原版）</th><th>總分（對照版）</th><th>決策</th><th>原因</th>
+<th>代幣</th><th>Scout</th><th>Whale</th><th>總分</th><th>決策</th><th>原因</th>
 </tr></thead><tbody></tbody></table></div>
 
 <h2>已平倉交易（最近 20 筆）</h2>
@@ -97,8 +96,7 @@ const CFG={initial_capital:1000,max_position_pct:0.08,max_concurrent:3,
   min_liquidity_usd:30000,max_top10_holder_pct:0.45,min_lp_locked_pct:0.50,
   min_scout_score:55,max_rugcheck_score:30,max_hold_minutes:360};
 const ENTRY_SCORE=55,MAX_CANDIDATES=15,MAX_SAFETY_CHECKS=10,COOLDOWN_SEC=3600;
-const ACCOUNTS={original:{label:"鏈上代幣模擬盤（原版）",whale_cap:20},
-                control:{label:"鏈上代幣模擬盤（對照版）",whale_cap:10}};
+const ACCOUNTS={original:{label:"AI 交易模擬盤",whale_cap:20}};
 const COIN_PARAMS={entry_score:35,stop_pct:-0.04,tp1_pct:0.06,tp2_pct:0.12,
   trailing_pct:0.03,max_hold_minutes:1440};
 const TOKEN_PARAMS={entry_score:ENTRY_SCORE,stop_pct:CFG.stop_loss_pct,
@@ -339,11 +337,11 @@ async function checkEth(tok){
 /* ---- 狀態（localStorage） ---- */
 function freshAccount(){return{cash:1000,initial_capital:1000,positions:{},
   closed_trades:[],equity_history:[],cooldown_until:{},day:"",day_start_equity:0,stats:{}};}
-function freshState(){return{accounts:{original:freshAccount(),control:freshAccount()},
+function freshState(){return{accounts:{original:freshAccount()},
   decisions:[],safety_cache:{},updated_at:"",cycle:0,last_cycle:{}};}
 function loadState(){
   try{const s=JSON.parse(localStorage.getItem(STATE_KEY));
-    if(s&&s.accounts&&s.accounts.original&&s.accounts.control)return s;}catch(e){}
+    if(s&&s.accounts&&s.accounts.original)return s;}catch(e){}
   return freshState();
 }
 function saveState(s){try{localStorage.setItem(STATE_KEY,JSON.stringify(s));}catch(e){}}
@@ -560,7 +558,7 @@ async function runCycle(){
 
 /* ---- 畫面 ---- */
 function render(s){
-  const order=["original","control"];
+  const order=["original"];
   document.getElementById("updated").textContent=s.updated_at
     ?"最後更新："+new Date(s.updated_at).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false})
       +"（台北時間）・第 "+s.cycle+" 輪"
@@ -583,7 +581,7 @@ function render(s){
         <td>${fmtP(p.entry_price)}</td><td>${fmtP(p.last_price||p.entry_price)}</td>
         <td class="${ret>=0?"pos":"neg"}">${ret>=0?"+":""}${ret.toFixed(1)}%</td>
         <td>${fmt$(p.cost_usd)}</td>
-        <td>Scout ${p.entry_scout}・Whale ${p.entry_whale_uncapped>0?"+":""}${p.entry_whale_uncapped}（封頂 ${p.entry_whale_capped10>0?"+":""}${p.entry_whale_capped10}）</td></tr>`);
+        <td>Scout ${p.entry_scout}・Whale ${p.entry_whale_uncapped>0?"+":""}${p.entry_whale_uncapped}</td></tr>`);
     }
     for(const t of(a.closed_trades||[]).slice(-20).reverse()){
       closedRows.push({time:t.exit_time,html:`<tr><td>${esc(label)}</td>
@@ -594,14 +592,14 @@ function render(s){
     }
   }
   document.querySelector("#positions tbody").innerHTML=posRows.join("");
-  document.getElementById("positions-empty").textContent=posRows.length?"":"目前兩個帳戶都空倉，等待符合門檻的候選。";
+  document.getElementById("positions-empty").textContent=posRows.length?"":"目前空倉，等待符合門檻的候選。";
   document.querySelector("#closed tbody").innerHTML=
     closedRows.sort((a,b)=>b.time.localeCompare(a.time)).slice(0,20).map(r=>r.html).join("");
   document.getElementById("closed-empty").textContent=closedRows.length?"":"尚無已平倉交易。";
   document.querySelector("#decisions tbody").innerHTML=(s.decisions||[]).map(d=>`<tr>
     <td><span class="tag">${esc(chainTag(d.chain))}</span> ${esc(d.symbol)}</td><td>${d.scout}</td>
-    <td>${d.whale_uncapped>0?"+":""}${d.whale_uncapped}</td><td>${d.whale_capped10>0?"+":""}${d.whale_capped10}</td>
-    <td>${d.total_uncapped}</td><td>${d.total_capped10}</td>
+    <td>${d.whale_uncapped>0?"+":""}${d.whale_uncapped}</td>
+    <td>${d.total_uncapped}</td>
     <td>${esc(d.decision)}</td><td class="muted">${esc(d.reason)}</td></tr>`).join("");
 }
 function renderSettings(){
@@ -630,7 +628,7 @@ document.getElementById("wl-add").onclick=()=>{
 };
 document.getElementById("run-now").onclick=runCycle;
 document.getElementById("reset").onclick=()=>{
-  if(!confirm("確定重置兩個帳戶？這台裝置上的持倉與歷史會清空，回到各 $1,000。"))return;
+  if(!confirm("確定重置帳戶？這台裝置上的持倉與歷史會清空，回到 $1,000。"))return;
   saveState(freshState());render(loadState());runCycle();
 };
 renderSettings();
